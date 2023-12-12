@@ -1,0 +1,64 @@
+package com.ngrob.android.bluemoon.features.calendar.components
+
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
+import com.ngrob.android.bluemoon.features.calendar.screens.TrackedItem
+import java.time.LocalDateTime
+
+@RequiresApi(Build.VERSION_CODES.O)
+@Composable
+fun EntriesList(
+    items: List<TrackedItem>
+) {
+    LazyColumn(Modifier.padding(10.dp)) {
+        items(items) { entry ->
+            EntryCard(
+                Modifier.padding(10.dp),
+                entryItem = entry.cardEntryItem,
+                values = entry.values,
+                loggedAt = entry.loggedAt
+            )
+        }
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+@Preview(showBackground = false)
+@Composable
+fun EntriesListPreview() {
+    BluemoonTheme {
+        EntriesList(
+            items = listOf(
+                TrackedItem(
+                    loggedAt = LocalDateTime.now(),
+                    values = mapOf("type" to listOf("partner"), "contraceptives" to listOf("pill")),
+                    cardEntryItem = CardEntryItem.Sex,
+                ),
+                TrackedItem(
+                    loggedAt = LocalDateTime.now(),
+                    values = mapOf("type" to listOf("birth control")),
+                    cardEntryItem = CardEntryItem.Medication,
+                ),
+                TrackedItem(
+                    loggedAt = LocalDateTime.now(),
+                    values = mapOf("type" to listOf("solo"), "contraceptives" to listOf("pill", "condom")),
+                    cardEntryItem = CardEntryItem.Sex,
+                ),
+                TrackedItem(
+                    loggedAt = LocalDateTime.now(),
+                    values = mapOf("strength" to listOf("medium")),
+                    cardEntryItem = CardEntryItem.Bleeding,
+                )
+            ),
+
+            )
+    }
+}

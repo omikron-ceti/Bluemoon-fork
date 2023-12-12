@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">bluemoon</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="calendar">Calendar</string>
+    <string name="settings">Settings</string>
+    <string name="statistics">Statistics</string>
+    <string name="blood_emoji">🩸</string>
+    <string name="sex_emoji">💕</string>
+    <string name="smiley_emoji">😀</string>
+    <string name="pill_emoji">💊</string>
+</resources>

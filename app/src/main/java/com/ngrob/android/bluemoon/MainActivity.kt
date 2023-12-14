@@ -106,8 +106,7 @@ fun BluemoonApp(
     val items = listOf(
         BottomNavItem.Dashboard,
         BottomNavItem.Calendar,
-        null,
-        BottomNavItem.Statistics,
+        //BottomNavItem.Statistics,
         BottomNavItem.Settings,
     )
     var currentRoute by remember { mutableStateOf(navController.currentDestination?.route) }
@@ -126,25 +125,6 @@ fun BluemoonApp(
 
     Scaffold(
         backgroundColor = White,
-        floatingActionButtonPosition = FabPosition.Center,
-        isFloatingActionButtonDocked = true,
-        floatingActionButton = {
-            if (currentRoute != Route.AddSymptom.route && currentRoute != Route.EditPeriod.route) {
-                FloatingActionButton(
-                    modifier = Modifier.size(65.dp),
-                    backgroundColor = Black,
-                    contentColor = Color.White,
-                    onClick = { navController.navigate("add_symptom") },
-                    shape = CircleShape
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = null,
-                        Modifier.size(30.dp)
-                    )
-                }
-            }
-        },
         bottomBar = {
             if (currentRoute != Route.AddSymptom.route && currentRoute != Route.EditPeriod.route) {
                 BottomAppBar(

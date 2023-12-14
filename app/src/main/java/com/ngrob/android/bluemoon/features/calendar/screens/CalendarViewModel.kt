@@ -43,6 +43,7 @@ data class CalendarUiState(
     val currentMonth: YearMonth = YearMonth.now(),
     val bleedingDays: Flow<List<LocalDate>> = emptyFlow(),
     val dayEntries: Flow<List<TrackedItem>> = emptyFlow(),
+    val fabVisible: Boolean = true
 )
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -61,6 +62,7 @@ class CalendarViewModel @Inject constructor(
     fun selectDay(newDay: LocalDate) {
         fetchEntries?.cancel()
         fetchEntries = viewModelScope.launch {
+            val newFabVisible = newDay <= LocalDate.now()
             val bleedingEntryOfDay = bleedingRepository.getBleedingEntryOfDay(newDay)
             val sexEntries = sexRepository.getSexWithContraceptivesOfDate(newDay)
             val bleedingItemFlow = bleedingEntryOfDay.map { bleedingEntry ->
@@ -101,7 +103,7 @@ class CalendarViewModel @Inject constructor(
 
             _uiState.update { currentState ->
                 currentState.copy(
-                    selectedDay = newDay, dayEntries = dayEntries
+                    selectedDay = newDay, dayEntries = dayEntries, fabVisible = newFabVisible
                 )
             }
         }

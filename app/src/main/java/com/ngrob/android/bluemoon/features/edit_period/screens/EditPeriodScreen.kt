@@ -54,7 +54,7 @@ fun EditPeriodScreen(
     val bleedingDays = uiState.bleedingDays.collectAsState(initial = listOf())
     val currentCycle = uiState.cycleTracker.getRecentCycle()
 
-    val calendarListState = rememberLazyListState( initialFirstVisibleItemIndex = 1)
+    val calendarListState = rememberLazyListState(initialFirstVisibleItemIndex = 1)
 
     var periodLength = "-"
     var periodEnd = "-"
@@ -76,7 +76,7 @@ fun EditPeriodScreen(
     Scaffold {
         Column(Modifier.background(color = Gray900)) {
             LazyColumn(
-                state=calendarListState,
+                state = calendarListState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .size(500.dp)
@@ -89,8 +89,9 @@ fun EditPeriodScreen(
                         bleedingDays = bleedingDays.value,
                         cycleTracker = uiState.cycleTracker,
                         onDayClicked = { it -> viewModel.onBleedingDayClicked(it) }
-                    )}
-                item{
+                    )
+                }
+                item {
 
                     EditCalendar(
                         calendarState = rememberCalendarState(
@@ -112,7 +113,7 @@ fun EditPeriodScreen(
                     )
                 }
 
-                }
+            }
 
             Card(
                 modifier = Modifier.fillMaxSize(),
@@ -120,7 +121,10 @@ fun EditPeriodScreen(
                 elevation = 0.dp,
                 shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
             ) {
-                Column (modifier= Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween){
+                Column(
+                    modifier = Modifier.fillMaxHeight(),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
                     Column {
                         Text(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),

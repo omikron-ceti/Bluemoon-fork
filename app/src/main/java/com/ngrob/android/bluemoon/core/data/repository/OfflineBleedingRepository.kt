@@ -124,5 +124,9 @@ class OfflineBleedingRepository @Inject constructor(
         bleedingDao.deleteBleedingById(id)
     }
 
+    override fun deleteAllBleeding() {
+        bleedingDao.deleteAllBleeding()
+    }
+
 
 }

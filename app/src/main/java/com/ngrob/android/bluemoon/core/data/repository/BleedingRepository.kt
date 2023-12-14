@@ -15,6 +15,7 @@ interface BleedingRepository {
     suspend fun updateBleeding(strength: BleedingStrength, date: LocalDate)
     fun addBleedings(dates: List<LocalDate>)
     fun deleteBleedings(dates: List<LocalDate>)
-
     fun deleteBleedingById(id: Int)
+
+    fun deleteAllBleeding()
 }

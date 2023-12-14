@@ -17,7 +17,8 @@ interface SexDao{
 
     @Insert
     fun insertSex(sex: Sex): Long
-
+    @Query("DELETE FROM sex")
+    fun deleteAllSex()
     @Transaction
     @Query("DELETE FROM Sex WHERE id = :id ")
     fun deleteSexById(id:Int)

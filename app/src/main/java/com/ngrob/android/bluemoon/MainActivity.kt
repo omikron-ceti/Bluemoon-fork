@@ -52,6 +52,7 @@ import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
 import com.ngrob.android.bluemoon.features.dashboard.screens.DashboardScreen
 import com.ngrob.android.bluemoon.features.edit_period.screens.EditPeriodScreen
+import com.ngrob.android.bluemoon.features.settings.screens.SettingsScreen
 import com.ngrob.android.bluemoon.features.symptom.screens.AddSymptomScreen
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -219,10 +220,8 @@ fun BluemoonApp(
                 )
             }
             composable(BottomNavItem.Settings.route) {
-                GreetingText(
+                SettingsScreen(
                     navController,
-                    message = "Hello",
-                    from = "Settings"
                 )
             }
             composable(Route.AddSymptom.route) {

@@ -1,5 +1,7 @@
 package com.ngrob.android.bluemoon.features.dashboard.components
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -14,23 +16,39 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.White
+import java.time.LocalTime
 
+enum class Greetings(val displayString: String) {
+    MORNING("Good morning"),
+    AFTERNOON("Good afternoon"),
+    EVENING("Good evening")
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun GreetingHeader(
     name: String,
-    modifier: Modifier= Modifier,
+    modifier: Modifier = Modifier,
 ) {
+
+    val currentTime = LocalTime.now()
+
     Column(modifier = modifier) {
         Text(
-            text = "Good morning",
-            color= White,
+            text = when {
+                currentTime.isAfter(LocalTime.MIDNIGHT) && currentTime.isBefore(LocalTime.NOON) -> Greetings.MORNING.displayString
+                currentTime.isAfter(LocalTime.NOON) && currentTime.isBefore(LocalTime.of(18, 0)) -> Greetings.AFTERNOON.displayString
+                else -> Greetings.EVENING.displayString
+            }
+            ,
+            color = White,
             fontSize = 21.sp,
             lineHeight = 150.sp,
             textAlign = TextAlign.Left
         )
         Text(
             text = name,
-            color= White,
+            color = White,
             fontSize = 21.sp,
             textAlign = TextAlign.Left,
             fontWeight = FontWeight.Bold
@@ -44,6 +62,6 @@ fun GreetingHeader(
 @Composable
 fun GreetingHeaderPreview() {
     BluemoonTheme {
-        GreetingHeader(name= "Hanna", Modifier)
+        GreetingHeader(name = "Hanna", Modifier)
     }
 }

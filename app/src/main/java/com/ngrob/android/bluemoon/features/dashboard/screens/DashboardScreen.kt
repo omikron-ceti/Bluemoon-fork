@@ -45,7 +45,6 @@ import kotlin.math.roundToInt
 @Composable
 fun DashboardScreen(
     nav: NavHostController,
-    modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -60,7 +59,7 @@ fun DashboardScreen(
 
     Scaffold {
         Column(Modifier.background(color = Gray900)) {
-            GreetingHeader(name = "Hanna", modifier = Modifier.padding(15.dp, 10.dp, 15.dp, 25.dp))
+        GreetingHeader(name = "", modifier = Modifier.padding(15.dp, 10.dp, 15.dp, 25.dp))
             WeekCalendar(calendarState = calendarState, bleedingDays = bleedingDays.value)
             CycleCircle(
                 modifier = Modifier

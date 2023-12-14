@@ -5,16 +5,27 @@ import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
+import androidx.compose.material.DismissDirection
+import androidx.compose.material.DismissValue
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.Icon
+import androidx.compose.material.SwipeToDismiss
 import androidx.compose.material.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.rememberDismissState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,42 +60,67 @@ sealed class CardEntryItem(
     object Medication : CardEntryItem(TrackingTypes.MEDICATION, R.string.pill_emoji, MedicationBlue)
 }
 
+@OptIn(ExperimentalMaterialApi::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun EntryCard(
     modifier: Modifier = Modifier,
     entryItem: CardEntryItem,
     values: Map<String, List<String>>,
-    loggedAt: LocalDateTime
+    loggedAt: LocalDateTime,
+    onDismissed: () -> Unit,
 ) {
+
     val loggedAtFormatted = loggedAt.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
-    Card(modifier = modifier, shape = RoundedCornerShape(10.dp)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(entryItem.color)
-                .padding(10.dp)
-
-        ) {
-            Column {
-                Text(text = "${entryItem.type.displayString}", fontWeight = FontWeight.Bold)
-                values.map {
-                    Row {
-                        Text(text = "${it.key}: ", fontWeight = FontWeight.W500)
-                        it.value.map {
-                            Text(text = "${it}, ")
-                        }
-
-                    }
-                }
-                Text(text = "logged @ $loggedAtFormatted")
-            }
-            Text(stringResource(entryItem.displayEmoji), fontSize = 50.sp)
+    val dismissState = rememberDismissState(confirmStateChange = {
+        if (it == DismissValue.DismissedToStart || it == DismissValue.DismissedToEnd){
+            onDismissed()
         }
-    }
+        true
+    })
+    SwipeToDismiss(state = dismissState , background = {
+        val color = when(dismissState.dismissDirection){
+            DismissDirection.EndToStart -> Color.Red
+            DismissDirection.StartToEnd -> Color.Red
+            null -> Color.Transparent
+        }
+        Box(modifier= Modifier.clip(RoundedCornerShape(10.dp)).fillMaxSize()
+            .background(color)){
+            Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete", tint= Color.White, modifier = Modifier.align(
+                Alignment.CenterEnd).padding(horizontal = 15.dp))
+            Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete", tint= Color.White, modifier = Modifier.align(
+                Alignment.CenterStart).padding(horizontal = 15.dp))
+        }
+    }, modifier= Modifier.padding(10.dp) , dismissContent =  {
+        Card(modifier = modifier
+            , shape = RoundedCornerShape(10.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(entryItem.color)
+                    .padding(10.dp)
 
+            ) {
+                Column {
+                    Text(text = "${entryItem.type.displayString}", fontWeight = FontWeight.Bold)
+                    values.map {
+                        Row {
+                            Text(text = "${it.key}: ", fontWeight = FontWeight.W500)
+                            it.value.map {
+                                Text(text = "${it}, ")
+                            }
+
+                        }
+                    }
+                    Text(text = "logged @ $loggedAtFormatted")
+                }
+                Text(stringResource(entryItem.displayEmoji), fontSize = 50.sp)
+            }
+        }
+
+    })
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -96,6 +132,7 @@ fun EntryCardPreview() {
             entryItem = CardEntryItem.Sex,
             values = mapOf("type" to listOf("partner"), "contraceptives" to listOf("pill", "condom")),
             loggedAt = LocalDateTime.now(),
+            onDismissed = {}
         )
     }
 }

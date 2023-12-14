@@ -14,15 +14,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
-import java.util.function.IntFunction
 import java.util.stream.Collectors
-import java.util.stream.IntStream
 import java.util.stream.LongStream
 import javax.inject.Inject
 
@@ -56,38 +52,48 @@ class DashboardViewModel @Inject constructor(
     private var fetchBleeding: Job? = null
 
     init {
-        getAllBleedingDatesAndInit()
+        getAllBleedingDates()
+        viewModelScope.launch {
+            _uiState.collect {
+                it.bleedingDays.collect { bleedingDates ->
+                    val newCycleTracker = MenstruationCycleTracker(bleedingDates)
+                    // Init Button state
+                    val recentCycle = newCycleTracker.getRecentCycle()
+                    // TODO add mean cycle length to the check instead of 28
+                    val newButtonState =
+                        if (recentCycle == null || recentCycle.endDate.plusDays(28) <= LocalDate.now()) {
+                            MainButtonState.PERIOD_STARTED
+                        } else if (recentCycle.endDate <= LocalDate.now()) {
+                            MainButtonState.EDIT_PERIOD
+                        } else {
+                            MainButtonState.PERIOD_ENDED
+                        }
+                    _uiState.update { currentState ->
+                        currentState.copy(
+                            cycleTracker = newCycleTracker,
+                            mainButtonState = newButtonState
+                        )
+                    }
+                }
+            }
+        }
+
     }
 
-    private fun getAllBleedingDatesAndInit() {
+    private fun getAllBleedingDates() {
         fetchBleeding?.cancel()
         fetchBleeding = viewModelScope.launch {
             val newBleedingDays = withContext(Dispatchers.IO) {
                 bleedingRepository.getAllBleedingDates()
             }
 
-            val newCycleTracker = MenstruationCycleTracker(newBleedingDays.stateIn(viewModelScope).value)
-            // Init Button state
-            val recentCycle = newCycleTracker.getRecentCycle()
-            // TODO add mean cycle length to the check instead of 28
-            val newButtonState = if (recentCycle == null || recentCycle.endDate.plusDays(28) <= LocalDate.now() ){
-                MainButtonState.PERIOD_STARTED
-            }else if (recentCycle.endDate < LocalDate.now()){
-                MainButtonState.EDIT_PERIOD
-            }else{
-                MainButtonState.PERIOD_ENDED
-            }
-
             _uiState.update { currentState ->
                 currentState.copy(
                     bleedingDays = newBleedingDays,
-                    cycleTracker = newCycleTracker,
-                    mainButtonState = newButtonState
                 )
             }
         }
     }
-
     fun startPeriod(){
         var meanPeriodLength = _uiState.value.cycleTracker.getPeriodLengthMean()
 
@@ -115,6 +121,7 @@ class DashboardViewModel @Inject constructor(
     }
 
     fun endPeriod(){
+        //TODO Maybe delete bleeding dates which are in future but where automatically created upon start period button press
         _uiState.update { currentState ->
             currentState.copy(
                 mainButtonState = MainButtonState.EDIT_PERIOD

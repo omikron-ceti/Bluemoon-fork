@@ -26,13 +26,16 @@ import java.time.temporal.TemporalAdjusters.*;
 
 class OfflineBleedingRepository @Inject constructor(
     private val bleedingDao: BleedingDao,
-): BleedingRepository {
+) : BleedingRepository {
 
     @RequiresApi(Build.VERSION_CODES.O)
-    override fun getAllBleedingsOfMonth(month: YearMonth): Flow<List<LocalDate>>{
+    override fun getAllBleedingsOfMonth(month: YearMonth): Flow<List<LocalDate>> {
         val startDate = month.atDay(1)
         val endDate = month.atEndOfMonth()
-        val bleedingFlow = bleedingDao.getAllBleedingDaysOfMonth(startDate.format(DateTimeFormatter.ISO_LOCAL_DATE), endDate.format(DateTimeFormatter.ISO_LOCAL_DATE))
+        val bleedingFlow = bleedingDao.getAllBleedingDaysOfMonth(
+            startDate.format(DateTimeFormatter.ISO_LOCAL_DATE),
+            endDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+        )
         return bleedingFlow.map { dateStrings ->
             val bleedingDays: MutableList<LocalDate> = mutableListOf();
             dateStrings.forEach { value ->
@@ -60,8 +63,8 @@ class OfflineBleedingRepository @Inject constructor(
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
-    override fun addBleeding(strength: BleedingStrength, date: LocalDate){
-        val bleedingEntity = Bleeding (
+    override fun addBleeding(strength: BleedingStrength, date: LocalDate) {
+        val bleedingEntity = Bleeding(
             id = null,
             strength = strength,
             date = date.format(DateTimeFormatter.ISO_LOCAL_DATE),
@@ -72,16 +75,20 @@ class OfflineBleedingRepository @Inject constructor(
 
     @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun updateBleeding(strength: BleedingStrength, date: LocalDate) {
-        var bleedingEntity = bleedingDao.getBleedingOfDay(date.format(DateTimeFormatter.ISO_LOCAL_DATE)).firstOrNull()
+        var bleedingEntity =
+            bleedingDao.getBleedingOfDay(date.format(DateTimeFormatter.ISO_LOCAL_DATE))
+                .firstOrNull()
 
         Log.d("OfflineBleedingRepository", "bleedingEntity: $bleedingEntity")
         if (bleedingEntity == null) {
-            bleedingDao.upsertBleedings( Bleeding(
-                id = null,
-                strength = strength,
-                date = date.format(DateTimeFormatter.ISO_LOCAL_DATE),
-                loggedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
-            ))
+            bleedingDao.upsertBleedings(
+                Bleeding(
+                    id = null,
+                    strength = strength,
+                    date = date.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                    loggedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                )
+            )
             Log.d("OfflineBleedingRepository", "new bleeing added")
             return
         }
@@ -93,24 +100,28 @@ class OfflineBleedingRepository @Inject constructor(
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun addBleedings(dates: List<LocalDate>) {
-        val entities = dates.map {date ->
+        val entities = dates.map { date ->
             val bleedingEntity = Bleeding(
                 id = null,
-                strength=null,
+                strength = null,
                 date = date.format(DateTimeFormatter.ISO_LOCAL_DATE),
                 loggedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
             )
             bleedingEntity
         }
-       bleedingDao.insertBleedings(*entities.toTypedArray())
+        bleedingDao.insertBleedings(*entities.toTypedArray())
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun deleteBleedings(dates: List<LocalDate>) {
-        val datesToDeleteIso = dates.map {date ->
+        val datesToDeleteIso = dates.map { date ->
             date.format(DateTimeFormatter.ISO_LOCAL_DATE)
         }
         bleedingDao.deleteBleedingDates(datesToDeleteIso)
+    }
+
+    override fun deleteBleedingById(id: Int) {
+        bleedingDao.deleteBleedingById(id)
     }
 
 

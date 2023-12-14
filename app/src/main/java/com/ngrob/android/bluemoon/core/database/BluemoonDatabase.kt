@@ -13,8 +13,10 @@ import com.ngrob.android.bluemoon.core.database.model.Sex
     AutoMigration(from = 1,to = 2),
     AutoMigration(from = 2, 3),
     AutoMigration(from = 3, 4),
-    AutoMigration(from = 4, 5)
-],version = 5, exportSchema = true)
+    AutoMigration(from = 4, 5) ,
+    AutoMigration(from = 5, 6)
+
+],version = 6, exportSchema = true)
 abstract class BluemoonDatabase : RoomDatabase() {
     abstract fun bleedingDao(): BleedingDao
     abstract fun sexDao(): SexDao

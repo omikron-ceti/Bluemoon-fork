@@ -78,6 +78,7 @@ fun DashboardScreen(
                 enabled = true, onClick = {
                     if (uiState.mainButtonState != MainButtonState.PERIOD_STARTED) {
                         nav.navigate("edit_period")
+                        viewModel.endPeriod()
                         return@Button
                     }
                     viewModel.startPeriod()

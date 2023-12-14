@@ -43,4 +43,8 @@ class OfflineSexRepository @Inject constructor(
         }
 
     }
+
+    override fun deleteSexById(id: Int) {
+       sexDao.deleteSexById(id)
+    }
 }

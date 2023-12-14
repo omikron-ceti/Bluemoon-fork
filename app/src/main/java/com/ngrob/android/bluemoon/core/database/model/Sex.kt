@@ -3,6 +3,7 @@ package com.ngrob.android.bluemoon.core.database.model
 import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 
@@ -31,13 +32,22 @@ data class Sex(
     @ColumnInfo("logged_at") val loggedAt: String
 )
 
-@Entity
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = Sex::class,
+            parentColumns = ["id"],
+            childColumns = ["usedOnSexId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
 data class ContraceptiveUse(
     @PrimaryKey(autoGenerate = true) val id: Int?,
     @ColumnInfo val contraceptive: ContraceptiveEnum,
     @ColumnInfo val usedOnSexId: Int,
 
-)
+    )
 
 data class SexWithContraceptives(
     @Embedded val sex: Sex,

@@ -16,15 +16,19 @@ import java.time.LocalDateTime
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun EntriesList(
-    items: List<TrackedItem>
+    items: List<TrackedItem>,
+    onDismissed: (TrackedItem) -> Unit ,
 ) {
     LazyColumn(Modifier.padding(10.dp)) {
-        items(items) { entry ->
+        items(items, key = {item -> item.cardEntryItem.type.toString().plus(item.id)}) { entry ->
             EntryCard(
-                Modifier.padding(10.dp),
+
                 entryItem = entry.cardEntryItem,
                 values = entry.values,
-                loggedAt = entry.loggedAt
+                loggedAt = entry.loggedAt,
+                onDismissed = {
+                    onDismissed(entry)
+                }
             )
         }
     }
@@ -38,27 +42,34 @@ fun EntriesListPreview() {
         EntriesList(
             items = listOf(
                 TrackedItem(
+                    id=1,
                     loggedAt = LocalDateTime.now(),
                     values = mapOf("type" to listOf("partner"), "contraceptives" to listOf("pill")),
                     cardEntryItem = CardEntryItem.Sex,
                 ),
                 TrackedItem(
+                    id= 2,
                     loggedAt = LocalDateTime.now(),
                     values = mapOf("type" to listOf("birth control")),
                     cardEntryItem = CardEntryItem.Medication,
                 ),
                 TrackedItem(
+                    id =3,
                     loggedAt = LocalDateTime.now(),
-                    values = mapOf("type" to listOf("solo"), "contraceptives" to listOf("pill", "condom")),
+                    values = mapOf(
+                        "type" to listOf("solo"),
+                        "contraceptives" to listOf("pill", "condom")
+                    ),
                     cardEntryItem = CardEntryItem.Sex,
                 ),
                 TrackedItem(
+                    id=4,
                     loggedAt = LocalDateTime.now(),
                     values = mapOf("strength" to listOf("medium")),
                     cardEntryItem = CardEntryItem.Bleeding,
                 )
             ),
-
-            )
+            onDismissed = {}
+        )
     }
 }

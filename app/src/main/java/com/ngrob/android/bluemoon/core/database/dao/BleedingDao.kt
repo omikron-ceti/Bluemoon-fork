@@ -20,6 +20,8 @@ interface BleedingDao {
     @Query("DELETE FROM bleeding WHERE date IN (:bleedingDates)")
     fun deleteBleedingDates(bleedingDates: List<String>)
 
+    @Query("DELETE FROM bleeding WHERE id = :id")
+    fun deleteBleedingById(id: Int)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun upsertBleedings(vararg bleeding: Bleeding)
 

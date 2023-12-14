@@ -118,7 +118,10 @@ fun CalendarScreen(
                         fontSize = 18.sp,
                         color = Gray600
                     )
-                    EntriesList(items = dayEntries.value)
+                    EntriesList(
+                        items = dayEntries.value, onDismissed = {
+                        viewModel.onDismissed(it)
+                    })
                 }
 
             }

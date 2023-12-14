@@ -9,4 +9,5 @@ import java.time.LocalDate
 interface SexRepository {
     fun getSexWithContraceptivesOfDate(date: LocalDate): Flow<List<SexWithContraceptives>>
     fun addSex(type: SexType, contraceptives: List<ContraceptiveEnum>, date: LocalDate)
+    fun deleteSexById(id: Int)
 }

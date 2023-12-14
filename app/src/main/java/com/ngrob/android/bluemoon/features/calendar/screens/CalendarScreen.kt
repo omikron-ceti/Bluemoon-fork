@@ -60,6 +60,7 @@ fun CalendarScreen(
     viewModel: CalendarViewModel = hiltViewModel(),
     onSelectedDay: (LocalDate) -> Unit
 ) {
+    val uiState by viewModel.uiState.collectAsState()
     val monthState = rememberSaveable(saver = MonthState.Saver()) {
         MonthState(initialMonth = YearMonth.now())
     }
@@ -82,10 +83,11 @@ fun CalendarScreen(
             true
         },
         initialSelectionMode = SelectionMode.Single,
+        initialSelection = listOf(uiState.selectedDay),
         monthState = monthState
     )
 
-    val uiState by viewModel.uiState.collectAsState()
+
     val bleedingDays = uiState.bleedingDays.collectAsState(initial = listOf())
     val dayEntries = uiState.dayEntries.collectAsState(initial = listOf())
     val dateFormatted = uiState.selectedDay.format(

@@ -58,7 +58,9 @@ class CalendarViewModel @Inject constructor(
     private var fetchBleeding: Job? = null
     private var fetchEntries: Job? = null
 
-
+    init {
+        selectDay(LocalDate.now())
+    }
     fun selectDay(newDay: LocalDate) {
         fetchEntries?.cancel()
         fetchEntries = viewModelScope.launch {

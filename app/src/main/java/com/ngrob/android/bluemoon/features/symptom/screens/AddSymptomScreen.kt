@@ -1,12 +1,11 @@
 package com.ngrob.android.bluemoon.features.symptom.screens
 
 import android.annotation.SuppressLint
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,22 +17,21 @@ import androidx.compose.material.Card
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.ngrob.android.bluemoon.core.ui.component.Button
-import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
 import com.ngrob.android.bluemoon.features.calendar.components.CardEntryItem
@@ -45,12 +43,18 @@ import java.time.LocalDate
 @Composable
 fun SelectSymptomCard(
     item: CardEntryItem,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onSelect: () -> Unit
 ) {
     Card(
         modifier
             .padding(20.dp)
-            .width(120.dp), shape = RoundedCornerShape(20.dp)
+            .width(120.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .clickable {
+                onSelect()
+            }
+            , shape = RoundedCornerShape(20.dp)
     )
     {
         Column(
@@ -60,13 +64,13 @@ fun SelectSymptomCard(
         ) {
             Text(item.type.displayString, fontSize = 18.sp, fontWeight = FontWeight.W500)
             Text(
-                "${stringResource(item.displayEmoji)}", fontSize = 40.sp
+                stringResource(item.displayEmoji), fontSize = 40.sp
             )
         }
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
 fun AddSymptomScreen(
@@ -94,13 +98,11 @@ fun AddSymptomScreen(
                     listOf(
                         CardEntryItem.Bleeding,
                         CardEntryItem.Sex,
-                        CardEntryItem.Medication,
-                        CardEntryItem.Mood
+//                        CardEntryItem.Medication,
+//                        CardEntryItem.Mood
                     )
                 ) {
-                    SelectSymptomCard(item = it, modifier = Modifier.clickable {
-                        viewModel.selectTrackingType(it.type)
-                    })
+                    SelectSymptomCard(item = it, onSelect = { viewModel.selectTrackingType(it.type)})
                 }
             }
             Card(

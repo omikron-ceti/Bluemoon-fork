@@ -1,8 +1,6 @@
 package com.ngrob.android.bluemoon.features.calendar.components
 
 import android.annotation.SuppressLint
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -21,12 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.ui.theme.BleedingRed
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray600
@@ -37,13 +32,11 @@ import io.github.boguszpawlowski.composecalendar.day.DayState
 import io.github.boguszpawlowski.composecalendar.header.MonthState
 import io.github.boguszpawlowski.composecalendar.rememberSelectableCalendarState
 import io.github.boguszpawlowski.composecalendar.selection.DynamicSelectionState
-import io.github.boguszpawlowski.composecalendar.selection.SelectionState
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MonthHeader(monthState: MonthState) {
     Row {
@@ -61,7 +54,6 @@ fun MonthHeader(monthState: MonthState) {
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CustomWeekHeader(daysOfWeek: List<DayOfWeek>) {
     Row {
@@ -81,7 +73,6 @@ fun CustomWeekHeader(daysOfWeek: List<DayOfWeek>) {
 }
 
 @SuppressLint("SuspiciousIndentation")
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CustomDay(
     state: DayState<DynamicSelectionState>,
@@ -119,7 +110,6 @@ fun CustomDay(
 
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun Calendar(
     modifier: Modifier = Modifier,
@@ -140,7 +130,6 @@ fun Calendar(
     )
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
 fun CalendarPreview() {

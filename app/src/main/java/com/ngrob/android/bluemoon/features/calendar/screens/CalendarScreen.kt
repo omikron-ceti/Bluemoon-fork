@@ -1,8 +1,6 @@
 package com.ngrob.android.bluemoon.features.calendar.screens
 
 import android.annotation.SuppressLint
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
+import androidx.compose.material.FabPosition
 import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
 import androidx.compose.material.Scaffold
@@ -35,7 +34,6 @@ import androidx.navigation.compose.rememberNavController
 import com.ngrob.android.bluemoon.core.ui.theme.Black
 import com.ngrob.android.bluemoon.features.calendar.components.Calendar
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
-import com.ngrob.android.bluemoon.core.ui.theme.Gray600
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
 import com.ngrob.android.bluemoon.features.calendar.components.EntriesList
@@ -52,7 +50,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CalendarScreen(
     nav: NavHostController,
@@ -94,6 +91,7 @@ fun CalendarScreen(
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     )
     Scaffold(
+        floatingActionButtonPosition = FabPosition.End,
         floatingActionButton = {
             if (uiState.fabVisible) {
                 FloatingActionButton(
@@ -126,7 +124,7 @@ fun CalendarScreen(
                         text = dateFormatted,
                         fontWeight = FontWeight.W500,
                         fontSize = 18.sp,
-                        color = Gray600
+                        color = Gray900
                     )
                     EntriesList(
                         items = dayEntries.value, onDismissed = {
@@ -139,7 +137,6 @@ fun CalendarScreen(
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
 fun CalendarViewPreview() {

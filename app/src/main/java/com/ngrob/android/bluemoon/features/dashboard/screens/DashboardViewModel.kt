@@ -1,12 +1,9 @@
 package com.ngrob.android.bluemoon.features.dashboard.screens
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ngrob.android.bluemoon.MenstruationCycleTracker
 import com.ngrob.android.bluemoon.core.data.repository.BleedingRepository
-import com.ngrob.android.bluemoon.core.domain.GetAllBleedingDaysOfMonthUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -33,17 +30,14 @@ enum class MainButtonState(private val displayText:String){
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 data class DashboardUiState(
     val bleedingDays: Flow<List<LocalDate>> = emptyFlow(),
     val cycleTracker: MenstruationCycleTracker = MenstruationCycleTracker(listOf()),
     val mainButtonState: MainButtonState = MainButtonState.PERIOD_STARTED
     )
 
-@RequiresApi(Build.VERSION_CODES.O)
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
-    private val getAllBleedingDaysOfMonth: GetAllBleedingDaysOfMonthUseCase,
     private val bleedingRepository: BleedingRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(DashboardUiState())
@@ -95,7 +89,7 @@ class DashboardViewModel @Inject constructor(
         }
     }
     fun startPeriod(){
-        var meanPeriodLength = _uiState.value.cycleTracker.getPeriodLengthMean()
+        val meanPeriodLength = _uiState.value.cycleTracker.getPeriodLengthMean()
 
         val bleedingDatesToAdd = LongStream.iterate(0) { i -> i + 1 }
             .limit(meanPeriodLength.toLong())

@@ -1,8 +1,6 @@
 package com.ngrob.android.bluemoon.features.dashboard.screens
 
 import android.annotation.SuppressLint
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,7 +39,6 @@ import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun DashboardScreen(
     nav: NavHostController,
@@ -50,43 +47,51 @@ fun DashboardScreen(
     val uiState by viewModel.uiState.collectAsState()
     val bleedingDays = uiState.bleedingDays.collectAsState(initial = listOf())
     var cycleDayNumber = 0
+    var currentPeriodLength = 0
     val recentCycle = uiState.cycleTracker.getRecentCycle()
     if (recentCycle != null) {
         cycleDayNumber = Period.between(recentCycle.startDate, LocalDate.now()).days + 1
+        currentPeriodLength = Period.between(recentCycle.startDate, recentCycle.endDate).days + 1
     }
 
     val calendarState = rememberWeekCalendarState()
 
     Scaffold {
         Column(Modifier.background(color = Gray900)) {
-        GreetingHeader(name = "", modifier = Modifier.padding(15.dp, 10.dp, 15.dp, 25.dp))
+            GreetingHeader(name = "", modifier = Modifier.padding(15.dp, 10.dp, 15.dp, 5.dp))
             WeekCalendar(calendarState = calendarState, bleedingDays = bleedingDays.value)
             CycleCircle(
                 modifier = Modifier
-                    .size(200.dp)
+                    .size(300.dp)
                     .padding(16.dp)
                     .align(Alignment.CenterHorizontally),
-                progressBars = listOf(
-                    PhaseBarData(BleedingRed, 0.2f, 0.3f),
-                    PhaseBarData(MedicationBlue, 0.3f, 0.0f),
-                ),
+                progressBars = when {
+                    currentPeriodLength > 0 -> listOf(
+                        PhaseBarData(BleedingRed, currentPeriodLength / 28f, (8 - currentPeriodLength) / 28f ),
+                        PhaseBarData(MedicationBlue, 12/ 28f, 0.0f),
+                    )
+
+                    else -> listOf()
+                },
                 currentDayIndicationAngle = (((cycleDayNumber / 28f) * 360) % 360).roundToInt(),
                 cycleDayNumber = cycleDayNumber,
             )
             Button(
-                enabled = true, onClick = {
+                enabled = true,
+                onClick = {
                     if (uiState.mainButtonState != MainButtonState.PERIOD_STARTED) {
                         nav.navigate("edit_period")
                         viewModel.endPeriod()
                         return@Button
                     }
                     viewModel.startPeriod()
-                }, colors = ButtonDefaults.buttonColors(
-                    disabledContainerColor = Gray600,
-                    containerColor = White
-                ), modifier = Modifier
+                },
+                colors = ButtonDefaults.buttonColors(
+                    disabledContainerColor = Gray600, containerColor = White
+                ),
+                modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(0.dp, 0.dp, 0.dp, 20.dp)
+                    .padding(0.dp, 35.dp, 0.dp, 40.dp)
             ) {
                 Text(
                     text = uiState.mainButtonState.toString(),
@@ -94,6 +99,7 @@ fun DashboardScreen(
                     fontWeight = FontWeight.Bold
                 )
             }
+
             Card(
                 modifier = Modifier.fillMaxSize(),
                 backgroundColor = White,
@@ -107,8 +113,23 @@ fun DashboardScreen(
                             .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
                         fontWeight = FontWeight.W500,
                         fontSize = 18.sp,
-                        color = Gray600
+                        color = Gray900
                     )
+                    if(recentCycle != null){
+                        Text(
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                            text = "Your in the ${if (cycleDayNumber - 14 < 0) "first" else "second"} phase of your cycle",
+                            fontSize = 16.sp,
+                            color = Gray900
+                        )
+                        Text(
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                            text = "The chance to get pregnant is ${if (cycleDayNumber in 11..20) "high" else "low"}",
+                            fontSize = 16.sp,
+                            color = Gray900
+                        )
+                    }
+
                 }
             }
         }

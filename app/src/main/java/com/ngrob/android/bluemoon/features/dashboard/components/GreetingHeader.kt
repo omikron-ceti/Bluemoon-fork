@@ -1,18 +1,12 @@
 package com.ngrob.android.bluemoon.features.dashboard.components
 
-import android.os.Build
-import androidx.annotation.RequiresApi
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.White
@@ -24,7 +18,6 @@ enum class Greetings(val displayString: String) {
     EVENING("Good evening")
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun GreetingHeader(
     name: String,
@@ -46,13 +39,13 @@ fun GreetingHeader(
             lineHeight = 150.sp,
             textAlign = TextAlign.Left
         )
-        Text(
-            text = name,
-            color = White,
-            fontSize = 21.sp,
-            textAlign = TextAlign.Left,
-            fontWeight = FontWeight.Bold
-        )
+//        Text(
+//            text = name,
+//            color = White,
+//            fontSize = 21.sp,
+//            textAlign = TextAlign.Left,
+//            fontWeight = FontWeight.Bold
+//        )
 
     }
 

@@ -1,9 +1,5 @@
 package com.ngrob.android.bluemoon
 
-import android.os.Build
-import androidx.annotation.RequiresApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collect
 import java.time.LocalDate
 import java.time.Period
 import java.time.temporal.ChronoUnit
@@ -12,7 +8,6 @@ import kotlin.math.roundToInt
 data class MenstruationCycle(val startDate: LocalDate, val endDate: LocalDate)
 
 
-@RequiresApi(Build.VERSION_CODES.O)
 class MenstruationCycleTracker (){
 
     private val cycles = mutableListOf<MenstruationCycle>()

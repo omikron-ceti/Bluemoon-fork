@@ -13,7 +13,7 @@ sealed class BottomNavItem(
     @StringRes val resourceId: Int,
     val icon: ImageVector
 ) {
-    object Dashboard : BottomNavItem("dashbboard", R.string.dashboard, Icons.Outlined.Home)
+    object Dashboard : BottomNavItem("dashboard", R.string.dashboard, Icons.Outlined.Home)
     object Calendar : BottomNavItem("calendar", R.string.calendar, Icons.Outlined.DateRange)
     object Statistics : BottomNavItem("statistics", R.string.statistics, Icons.Outlined.Analytics)
     object Settings : BottomNavItem("settings", R.string.settings, Icons.Outlined.Settings)

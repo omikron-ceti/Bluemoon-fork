@@ -1,15 +1,11 @@
 package com.ngrob.android.bluemoon.core.database.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
-import androidx.room.Upsert
 import com.ngrob.android.bluemoon.core.database.model.Bleeding
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDate
 
 
 @Dao
@@ -30,8 +26,8 @@ interface BleedingDao {
     fun getBleedingOfDay(dayIso: String): Flow<Bleeding?>
 
     @Query("SELECT date FROM bleeding WHERE date BETWEEN :startOfMonthIso AND :endOfMonthIso ORDER BY date ASC")
-    fun getAllBleedingDaysOfMonth(startOfMonthIso: String, endOfMonthIso: String): Flow<List<String>>;
+    fun getAllBleedingDaysOfMonth(startOfMonthIso: String, endOfMonthIso: String): Flow<List<String>>
 
     @Query("SELECT date FROM bleeding")
-    fun getAllBleedingDates(): Flow<List<String>>;
+    fun getAllBleedingDates(): Flow<List<String>>
 }

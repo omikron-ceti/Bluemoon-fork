@@ -1,8 +1,6 @@
 package com.ngrob.android.bluemoon.features.dashboard.components
 
 import android.annotation.SuppressLint
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,13 +36,11 @@ import java.util.Locale
 
 
 @SuppressLint("SuspiciousIndentation")
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CustomDay(
     state: DayState<EmptySelectionState>,
     isBleedingDay: Boolean
 ) {
-    val selectionState = state.selectionState
     val date = state.date
     Box(
         modifier = Modifier
@@ -93,7 +89,6 @@ fun CustomDay(
 
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun WeekCalendar(
     modifier: Modifier = Modifier,
@@ -102,7 +97,7 @@ fun WeekCalendar(
 ) {
 
     StaticWeekCalendar(
-        Modifier.background(color = Gray900),
+        modifier.background(color = Gray900),
         dayContent = { dayState ->
             val isBleedingDay = dayState.date in bleedingDays
             CustomDay(state = dayState, isBleedingDay)
@@ -114,7 +109,6 @@ fun WeekCalendar(
     )
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
 fun CalendarPreview() {

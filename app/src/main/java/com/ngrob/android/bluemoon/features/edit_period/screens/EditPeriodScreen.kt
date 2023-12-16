@@ -1,8 +1,6 @@
 package com.ngrob.android.bluemoon.features.edit_period.screens
 
 import android.annotation.SuppressLint
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,8 +19,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,18 +31,15 @@ import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
 import com.ngrob.android.bluemoon.features.edit_period.components.EditCalendar
 import io.github.boguszpawlowski.composecalendar.rememberCalendarState
-import kotlinx.coroutines.launch
 import java.time.Period
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun EditPeriodScreen(
     nav: NavHostController,
-    modifier: Modifier = Modifier,
     viewModel: EditPeriodViewModel = hiltViewModel(),
 ) {
 
@@ -62,8 +55,8 @@ fun EditPeriodScreen(
     if (currentCycle != null) {
         periodLength = "${
             Period.between(
-                currentCycle?.startDate,
-                currentCycle?.endDate
+                currentCycle.startDate,
+                currentCycle.endDate
             ).days + 1
         } Days"
         periodEnd = currentCycle.endDate.format(
@@ -88,7 +81,7 @@ fun EditPeriodScreen(
                         ),
                         bleedingDays = bleedingDays.value,
                         cycleTracker = uiState.cycleTracker,
-                        onDayClicked = { it -> viewModel.onBleedingDayClicked(it) }
+                        onDayClicked = { viewModel.onBleedingDayClicked(it) }
                     )
                 }
                 item {
@@ -99,7 +92,7 @@ fun EditPeriodScreen(
                         ),
                         bleedingDays = bleedingDays.value,
                         cycleTracker = uiState.cycleTracker,
-                        onDayClicked = { it -> viewModel.onBleedingDayClicked(it) }
+                        onDayClicked = { viewModel.onBleedingDayClicked(it) }
                     )
                 }
                 item {
@@ -109,7 +102,7 @@ fun EditPeriodScreen(
                         ),
                         bleedingDays = bleedingDays.value,
                         cycleTracker = uiState.cycleTracker,
-                        onDayClicked = { it -> viewModel.onBleedingDayClicked(it) }
+                        onDayClicked = { viewModel.onBleedingDayClicked(it) }
                     )
                 }
 

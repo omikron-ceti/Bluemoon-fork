@@ -2,7 +2,6 @@ package com.ngrob.android.bluemoon.core.data.repository
 
 import com.ngrob.android.bluemoon.core.database.model.Bleeding
 import com.ngrob.android.bluemoon.core.database.model.BleedingStrength
-import com.ngrob.android.bluemoon.features.calendar.components.CardEntryItem
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.YearMonth

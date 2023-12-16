@@ -1,7 +1,5 @@
 package com.ngrob.android.bluemoon.features.calendar.components
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,7 +18,6 @@ import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.features.calendar.screens.TrackedItem
 import java.time.LocalDateTime
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun EntriesList(
     items: List<TrackedItem>,
@@ -57,7 +54,6 @@ fun EntriesList(
 
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = false)
 @Composable
 fun EntriesListPreview() {

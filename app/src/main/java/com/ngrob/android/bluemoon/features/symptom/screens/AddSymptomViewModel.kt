@@ -1,7 +1,5 @@
 package com.ngrob.android.bluemoon.features.symptom.screens
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ngrob.android.bluemoon.core.data.repository.BleedingRepository
@@ -14,14 +12,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
-import javax.annotation.Nullable
 import javax.inject.Inject
-import kotlin.Exception
 
 interface Option<T> {
     val question: String
@@ -180,7 +175,6 @@ class AddSymptomViewModel @Inject constructor(
         return allQuestionsAnswered
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     fun saveData(currentDate: LocalDate){
         viewModelScope.launch {
             if(_uiState.value.currentSymptom == TrackingTypes.SEX){

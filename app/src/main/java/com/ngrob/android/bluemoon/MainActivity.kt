@@ -1,10 +1,9 @@
 package com.ngrob.android.bluemoon
 
-import android.os.Build
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.*
@@ -13,13 +12,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.BottomAppBar
 import androidx.compose.material.BottomNavigation
 import androidx.compose.material.BottomNavigationItem
-import androidx.compose.material.FabPosition
-import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -30,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,7 +38,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.ngrob.android.bluemoon.core.ui.theme.Black
 import com.ngrob.android.bluemoon.features.calendar.screens.CalendarScreen
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray600
@@ -55,13 +48,12 @@ import com.ngrob.android.bluemoon.features.edit_period.screens.EditPeriodScreen
 import com.ngrob.android.bluemoon.features.settings.screens.SettingsScreen
 import com.ngrob.android.bluemoon.features.symptom.screens.AddSymptomScreen
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.lifecycle.HiltViewModel
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = (ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
         setContent {
             BluemoonTheme {
                 BluemoonApp()
@@ -95,7 +87,6 @@ fun GreetingText(
 
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun BluemoonApp(
     viewModel: BluemoonAppViewModel = hiltViewModel()
@@ -200,9 +191,7 @@ fun BluemoonApp(
                 )
             }
             composable(BottomNavItem.Settings.route) {
-                SettingsScreen(
-                    navController,
-                )
+                SettingsScreen()
             }
             composable(Route.AddSymptom.route) {
                 AddSymptomScreen(navController, currentDate = uiState.selectedDay)
@@ -216,7 +205,6 @@ fun BluemoonApp(
 
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
 fun DefaultPreview() {

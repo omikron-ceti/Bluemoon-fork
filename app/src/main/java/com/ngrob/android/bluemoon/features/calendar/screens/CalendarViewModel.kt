@@ -1,7 +1,5 @@
 package com.ngrob.android.bluemoon.features.calendar.screens
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ngrob.android.bluemoon.core.data.repository.BleedingRepository
@@ -15,12 +13,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -37,7 +32,6 @@ data class TrackedItem(
     val loggedAt: LocalDateTime
 )
 
-@RequiresApi(Build.VERSION_CODES.O)
 data class CalendarUiState(
     val selectedDay: LocalDate = LocalDate.now(),
     val currentMonth: YearMonth = YearMonth.now(),
@@ -46,7 +40,6 @@ data class CalendarUiState(
     val fabVisible: Boolean = true
 )
 
-@RequiresApi(Build.VERSION_CODES.O)
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
     private val getAllBleedingDaysOfMonth: GetAllBleedingDaysOfMonthUseCase,
@@ -69,13 +62,14 @@ class CalendarViewModel @Inject constructor(
             val sexEntries = sexRepository.getSexWithContraceptivesOfDate(newDay)
             val bleedingItemFlow = bleedingEntryOfDay.map { bleedingEntry ->
                 if (bleedingEntry != null){
+                    val bleedingStrength = if (bleedingEntry.strength != null)  bleedingEntry.strength.toString() else "Not logged"
                     return@map listOf(
                         TrackedItem(
                             id= bleedingEntry.id!!,
                             loggedAt = LocalDateTime.parse(
                                 bleedingEntry.loggedAt, DateTimeFormatter.ISO_DATE_TIME
                             ) ?: LocalDateTime.now(), values = mapOf(
-                                "strength" to listOf(bleedingEntry.strength.toString())
+                                "strength" to listOf(bleedingStrength)
                             ), cardEntryItem = CardEntryItem.Bleeding
                         )
                     )
@@ -98,8 +92,8 @@ class CalendarViewModel @Inject constructor(
                 }
             }
 
-            val dayEntries = bleedingItemFlow.combine(sexItemsFlow, transform = { F1, F2 ->
-                val listCombined = F1 + F2
+            val dayEntries = bleedingItemFlow.combine(sexItemsFlow, transform = { f1, f2 ->
+                val listCombined = f1 + f2
                 listCombined.sortedBy { it.loggedAt }
             })
 

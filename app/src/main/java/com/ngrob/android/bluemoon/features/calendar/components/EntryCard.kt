@@ -1,7 +1,5 @@
 package com.ngrob.android.bluemoon.features.calendar.components
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +39,7 @@ import com.ngrob.android.bluemoon.core.ui.theme.SexYellow
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 enum class TrackingTypes(val displayString: String) {
     BLEEDING("Bleeding"),
@@ -61,7 +60,6 @@ sealed class CardEntryItem(
 }
 
 @OptIn(ExperimentalMaterialApi::class)
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun EntryCard(
     modifier: Modifier = Modifier,
@@ -104,7 +102,7 @@ fun EntryCard(
 
             ) {
                 Column {
-                    Text(text = "${entryItem.type.displayString}", fontWeight = FontWeight.Bold)
+                    Text(text = entryItem.type.displayString, fontWeight = FontWeight.Bold)
                     values.map {
                         Row {
                             Text(text = "${it.key}: ", fontWeight = FontWeight.W500)
@@ -114,7 +112,7 @@ fun EntryCard(
 
                         }
                     }
-                    Text(text = "logged @ $loggedAtFormatted")
+                    Text(text = "logged @ ${loggedAtFormatted}")
                 }
                 Text(stringResource(entryItem.displayEmoji), fontSize = 50.sp)
             }
@@ -123,7 +121,6 @@ fun EntryCard(
     })
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = false)
 @Composable
 fun EntryCardPreview() {

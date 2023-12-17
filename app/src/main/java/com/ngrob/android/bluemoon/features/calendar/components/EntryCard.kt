@@ -39,7 +39,6 @@ import com.ngrob.android.bluemoon.core.ui.theme.SexYellow
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.Locale
 
 enum class TrackingTypes(val displayString: String) {
     BLEEDING("Bleeding"),

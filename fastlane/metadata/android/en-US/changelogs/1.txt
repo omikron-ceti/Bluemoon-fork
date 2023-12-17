@@ -1,0 +1,5 @@
+Initial Release:
+- Track and Edit your Period
+- Log the strength of bleeding per day
+- Log when you had sex and what contraceptives you used
+- Calendar overview of your bleeding days

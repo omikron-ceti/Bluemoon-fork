@@ -95,8 +95,6 @@ assembleRelease:
       - job: lintDebug
     interruptible: true
     stage: build
-    variables:
-      SECURE_FILES_DOWNLOAD_PATH: ./
     rules:
     - if: $CI_COMMIT_TAG =~ /^v(?:\d+.){2}(?:\d+)$/
       when: manual

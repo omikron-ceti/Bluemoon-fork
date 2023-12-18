@@ -102,6 +102,9 @@ assembleRelease:
       # get the job id and save it as environment statement
       - echo BUILD_JOB_ID=$CI_JOB_ID >> CI_JOB_ID.env
       - curl --silent "https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files/-/raw/main/installer" | bash
+      - ls -l .secure_file
+      - ls -l $KEYFILE
+      - pwd
       - ./gradlew assembleRelease \
         -Pandroid.injected.signing.store.file=$KEYFILE \
         -Pandroid.injected.signing.store.password=$STORE_PASSWORD \

@@ -103,14 +103,14 @@ assembleRelease:
       - echo BUILD_JOB_ID=$CI_JOB_ID >> CI_JOB_ID.env
       - curl --silent "https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files/-/raw/main/installer" | bash
       - pwd
-      - ls 
+      - ls -l
       - ls -l .secure_files
       - ls -l $KEYFILE
-      - ./gradlew assembleRelease \
+      - "./gradlew assembleRelease \
         -Pandroid.injected.signing.store.file=$KEYFILE \
         -Pandroid.injected.signing.store.password=$STORE_PASSWORD \
         -Pandroid.injected.signing.key.alias=$KEY_ALIAS \
-        -Pandroid.injected.signing.key.password=$KEY_PASSWORD
+        -Pandroid.injected.signing.key.password=$KEY_PASSWORD"
     artifacts:
       paths:
         - app/build/outputs/apk/release/bluemoon-$CI_COMMIT_TAG.apk

@@ -93,6 +93,8 @@ assembleRelease:
     - if: $CI_COMMIT_TAG =~ /^v(?:\d+.){2}(?:\d+)$/
       when: manual
     script:
+      # get the job id and save it as environment statement
+      - echo BUILD_JOB_ID=$CI_JOB_ID >> CI_JOB_ID.env
       - curl --silent "https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files/-/raw/main/installer" | bash
       - ./gradlew assembleRelease \
         -Pandroid.injected.signing.store.file=$KEYFILE \
@@ -102,3 +104,24 @@ assembleRelease:
     artifacts:
       paths:
         - app/build/outputs/apk/release/bluemoon-$CI_COMMIT_TAG.apk
+      reports:
+        # export the environment statement so we can access it in the release stage
+        dotenv: CI_JOB_ID.env
+
+# Only adds relase build to existing git relase so release needs to be made earlier via the web ui manually
+deployRelaseOnGitlab:
+    needs:
+      - job: assembleRelease
+        artifacts: true
+    interruptible: true
+    stage: deploy
+    rules:
+    - if: $CI_COMMIT_TAG =~ /^v(?:\d+.){2}(?:\d+)$/
+      when: manual
+    script:
+      - "curl --request POST \
+        --data name='bluemoon-$CI_COMMIT_TAG.apk' \
+        --data url='${CI_PROJECT_URL}/-/jobs/${BUILD_JOB_ID}/artifacts/file/app/build/outputs/apk/release/bluemoon-$CI_COMMIT_TAG.apk' \
+        --data direct_asset_path='/bluemoon-$CI_COMMIT_TAG.apk' \
+        --header 'PRIVATE-TOKEN: $CI_JOB_TOKEN' \
+        'https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/releases/$CI_COMMIT_TAG/assets/links'"

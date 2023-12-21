@@ -1,7 +1,11 @@
 package com.ngrob.android.bluemoon.features.dashboard.screens
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,8 +17,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -56,80 +65,107 @@ fun DashboardScreen(
 
     val calendarState = rememberWeekCalendarState()
 
+    var scrollOffset by remember { mutableFloatStateOf(0f) }
+
+    var circleVisible by remember { mutableStateOf(true) }
+
+    LaunchedEffect(scrollOffset) {
+        circleVisible = scrollOffset >= 0
+    }
+
     Scaffold {
         Column(Modifier.background(color = Gray900)) {
-            GreetingHeader(name = "", modifier = Modifier.padding(15.dp, 10.dp, 15.dp, 5.dp))
+            GreetingHeader(name = "", modifier = Modifier.padding(10.dp, 5.dp, 15.dp, 0.dp))
             WeekCalendar(calendarState = calendarState, bleedingDays = bleedingDays.value)
-            CycleCircle(
-                modifier = Modifier
-                    .size(300.dp)
-                    .padding(16.dp)
-                    .align(Alignment.CenterHorizontally),
-                progressBars = when {
-                    currentPeriodLength > 0 -> listOf(
-                        PhaseBarData(BleedingRed, currentPeriodLength / 28f, (8 - currentPeriodLength) / 28f ),
-                        PhaseBarData(MedicationBlue, 12/ 28f, 0.0f),
+            Column(Modifier.scrollable(
+                orientation = Orientation.Vertical,
+                // Scrollable state: describes how to consume
+                // scrolling delta and update offset
+                state = rememberScrollableState { delta ->
+                    scrollOffset += delta
+                    delta
+                }
+            )) {
+                AnimatedVisibility(
+                    circleVisible,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    CycleCircle(
+                        modifier = Modifier
+                            .size(200.dp)
+                            .padding(8.dp)
+                            .align(Alignment.CenterHorizontally),
+                        progressBars = when {
+                            currentPeriodLength > 0 -> listOf(
+                                PhaseBarData(
+                                    BleedingRed,
+                                    currentPeriodLength / 28f,
+                                    (8 - currentPeriodLength) / 28f
+                                ),
+                                PhaseBarData(MedicationBlue, 12 / 28f, 0.0f),
+                            )
+
+                            else -> listOf()
+                        },
+                        currentDayIndicationAngle = (((cycleDayNumber / 28f) * 360) % 360).roundToInt(),
+                        cycleDayNumber = cycleDayNumber,
                     )
-
-                    else -> listOf()
-                },
-                currentDayIndicationAngle = (((cycleDayNumber / 28f) * 360) % 360).roundToInt(),
-                cycleDayNumber = cycleDayNumber,
-            )
-            Button(
-                enabled = true,
-                onClick = {
-                    if (uiState.mainButtonState != MainButtonState.PERIOD_STARTED) {
-                        nav.navigate("edit_period")
-                        viewModel.endPeriod()
-                        return@Button
-                    }
-                    viewModel.startPeriod()
-                },
-                colors = ButtonDefaults.buttonColors(
-                    disabledContainerColor = Gray600, containerColor = White
-                ),
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(0.dp, 35.dp, 0.dp, 40.dp)
-            ) {
-                Text(
-                    text = uiState.mainButtonState.toString(),
-                    color = Gray900,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Card(
-                modifier = Modifier.fillMaxSize(),
-                backgroundColor = White,
-                elevation = 0.dp,
-                shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
-            ) {
-                Column {
+                }
+                Button(
+                    enabled = true,
+                    onClick = {
+                        if (uiState.mainButtonState != MainButtonState.PERIOD_STARTED) {
+                            nav.navigate("edit_period")
+                            viewModel.endPeriod()
+                            return@Button
+                        }
+                        viewModel.startPeriod()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        disabledContainerColor = Gray600, containerColor = White
+                    ),
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(0.dp, 10.dp, 0.dp, 20.dp)
+                ) {
                     Text(
-                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                        text = LocalDate.now()
-                            .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
-                        fontWeight = FontWeight.W500,
-                        fontSize = 18.sp,
-                        color = Gray900
+                        text = uiState.mainButtonState.toString(),
+                        color = Gray900,
+                        fontWeight = FontWeight.Bold
                     )
-                    if(recentCycle != null){
-                        Text(
-                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                            text = "Your in the ${if (cycleDayNumber - 14 < 0) "first" else "second"} phase of your cycle",
-                            fontSize = 16.sp,
-                            color = Gray900
-                        )
-                        Text(
-                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                            text = "The chance to get pregnant is ${if (cycleDayNumber in 11..20) "high" else "low"}",
-                            fontSize = 16.sp,
-                            color = Gray900
-                        )
-                    }
+                }
 
+                Card(
+                    modifier = Modifier.fillMaxSize(),
+                    backgroundColor = White,
+                    elevation = 0.dp,
+                    shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
+                ) {
+                    Column {
+                        Text(
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                            text = LocalDate.now()
+                                .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
+                            fontWeight = FontWeight.W500,
+                            fontSize = 18.sp,
+                            color = Gray900
+                        )
+                        if (recentCycle != null) {
+                            Text(
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                                text = "Your in the ${if (cycleDayNumber - 14 < 0) "first" else "second"} phase of your cycle",
+                                fontSize = 16.sp,
+                                color = Gray900
+                            )
+                            Text(
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                                text = "The chance to get pregnant is ${if (cycleDayNumber in 11..20) "high" else "low"}",
+                                fontSize = 16.sp,
+                                color = Gray900
+                            )
+                        }
+
+                    }
                 }
             }
         }

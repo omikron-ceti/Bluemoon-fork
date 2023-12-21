@@ -29,12 +29,17 @@ fun GreetingHeader(
         Text(
             text = when {
                 currentTime.isAfter(LocalTime.MIDNIGHT) && currentTime.isBefore(LocalTime.NOON) -> Greetings.MORNING.displayString
-                currentTime.isAfter(LocalTime.NOON) && currentTime.isBefore(LocalTime.of(18, 0)) -> Greetings.AFTERNOON.displayString
+                currentTime.isAfter(LocalTime.NOON) && currentTime.isBefore(
+                    LocalTime.of(
+                        18,
+                        0
+                    )
+                ) -> Greetings.AFTERNOON.displayString
+
                 else -> Greetings.EVENING.displayString
-            }
-            ,
+            },
             color = White,
-            fontSize = 21.sp,
+            fontSize = 20.sp,
             lineHeight = 150.sp,
             textAlign = TextAlign.Left
         )

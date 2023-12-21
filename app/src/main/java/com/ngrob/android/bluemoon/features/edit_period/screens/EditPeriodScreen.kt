@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,7 +25,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.ngrob.android.bluemoon.core.ui.component.Button
-import com.ngrob.android.bluemoon.core.ui.theme.Gray600
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
 import com.ngrob.android.bluemoon.features.edit_period.components.EditCalendar
@@ -67,12 +65,15 @@ fun EditPeriodScreen(
         )
     }
     Scaffold {
-        Column(Modifier.background(color = Gray900)) {
+        Column(
+            Modifier.background(color = Gray900),
+            verticalArrangement = Arrangement.SpaceAround
+        ) {
             LazyColumn(
                 state = calendarListState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .size(500.dp)
+                    .fillMaxHeight(0.6f)
             ) {
                 item {
                     EditCalendar(
@@ -123,8 +124,8 @@ fun EditPeriodScreen(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
                             text = "Latest Period",
                             fontWeight = FontWeight.W500,
-                            fontSize = 18.sp,
-                            color = Gray600
+                            fontSize = 16.sp,
+                            color = Gray900
                         )
 
                         Row(
@@ -135,15 +136,15 @@ fun EditPeriodScreen(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
                                 text = "Start",
                                 fontWeight = FontWeight.W500,
-                                fontSize = 16.sp,
-                                color = Gray600
+                                fontSize = 14.sp,
+                                color = Gray900
                             )
                             Text(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
                                 text = periodStart,
                                 fontWeight = FontWeight.ExtraBold,
-                                fontSize = 16.sp,
-                                color = Gray600
+                                fontSize = 14.sp,
+                                color = Gray900
                             )
                         }
                         Row(
@@ -154,15 +155,15 @@ fun EditPeriodScreen(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
                                 text = "End",
                                 fontWeight = FontWeight.W500,
-                                fontSize = 16.sp,
-                                color = Gray600
+                                fontSize = 14.sp,
+                                color = Gray900
                             )
                             Text(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
                                 text = periodEnd,
                                 fontWeight = FontWeight.ExtraBold,
-                                fontSize = 16.sp,
-                                color = Gray600
+                                fontSize = 14.sp,
+                                color = Gray900
                             )
                         }
                         Row(
@@ -173,15 +174,15 @@ fun EditPeriodScreen(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
                                 text = "Length",
                                 fontWeight = FontWeight.W500,
-                                fontSize = 16.sp,
-                                color = Gray600
+                                fontSize = 14.sp,
+                                color = Gray900
                             )
                             Text(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
                                 text = periodLength,
                                 fontWeight = FontWeight.ExtraBold,
-                                fontSize = 16.sp,
-                                color = Gray600
+                                fontSize = 14.sp,
+                                color = Gray900
                             )
                         }
                     }

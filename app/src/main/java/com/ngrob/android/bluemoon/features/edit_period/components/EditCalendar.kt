@@ -32,6 +32,8 @@ import io.github.boguszpawlowski.composecalendar.day.DayState
 import io.github.boguszpawlowski.composecalendar.rememberCalendarState
 import io.github.boguszpawlowski.composecalendar.selection.EmptySelectionState
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 
 @Composable
@@ -43,18 +45,21 @@ fun CustomEditDay(
 ) {
     val selectionState = state.selectionState
     val date = state.date
-    Box(modifier = Modifier.padding(8.dp)) {
+    val dateFormatted = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+    Box(modifier = Modifier.padding(5.dp)) {
         Box(
             modifier = Modifier
                 .padding(2.dp)
                 .border(1.dp, Color.White, shape = CircleShape)
                 .padding(5.dp)
-                .clickable { selectionState.onDateSelected(date); onDayClicked(date) },
+                .clickable(
+                    onClickLabel = if (isBleedingDay) "Remove bleeding day on $dateFormatted" else "Add bleeding day on $dateFormatted",
+                    onClick = { selectionState.onDateSelected(date); onDayClicked(date) }),
             contentAlignment = Alignment.Center
         ) {
             Column(
                 Modifier
-                    .size(25.dp)
+                    .size(20.dp)
                     .clip(CircleShape)
                     .background(if (isBleedingDay) BleedingRed else Color.Transparent),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -64,8 +69,8 @@ fun CustomEditDay(
                     text = date.dayOfMonth.toString(),
                     color = Color.White,
                     fontWeight = if (state.isCurrentDay) FontWeight.Bold else FontWeight.Normal,
-
-                    )
+                    fontSize = 12.sp
+                )
             }
         }
         if (cycleDay != null) {

@@ -45,9 +45,9 @@ fun CustomDay(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(100.dp)
+            .height(90.dp)
             .size(60.dp)
-            .padding(5.dp)
+            .padding(2.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(if (state.isCurrentDay) Gray600 else Color.Transparent),
         contentAlignment = Alignment.Center,
@@ -65,7 +65,7 @@ fun CustomDay(
                 text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH),
                 color = Color.White,
             )
-            Column(modifier = Modifier.padding(0.dp, 4.dp)) {
+            Column(modifier = Modifier.padding(0.dp, 2.dp)) {
                 Text(
                     text = date.dayOfMonth.toString(),
                     color = Color.White,
@@ -81,12 +81,8 @@ fun CustomDay(
                         .background(if (isBleedingDay) BleedingRed else Color.Transparent)
                 )
             }
-
-
         }
-
     }
-
 }
 
 @Composable

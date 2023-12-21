@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
 import androidx.compose.material.MaterialTheme
@@ -42,9 +44,7 @@ import java.time.LocalDate
 
 @Composable
 fun SelectSymptomCard(
-    item: CardEntryItem,
-    modifier: Modifier = Modifier,
-    onSelect: () -> Unit
+    item: CardEntryItem, modifier: Modifier = Modifier, onSelect: () -> Unit
 ) {
     Card(
         modifier
@@ -53,12 +53,11 @@ fun SelectSymptomCard(
             .clip(RoundedCornerShape(20.dp))
             .clickable {
                 onSelect()
-            }
-            , shape = RoundedCornerShape(20.dp)
-    )
-    {
+            }, shape = RoundedCornerShape(20.dp)
+    ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
                 .background(color = item.color)
                 .padding(10.dp)
         ) {
@@ -86,12 +85,12 @@ fun AddSymptomScreen(
             Text(
                 text = "Add data",
                 style = MaterialTheme.typography.h2,
-                modifier = Modifier.padding(20.dp, 15.dp, 15.dp, 0.dp)
+                modifier = Modifier.padding(20.dp, 5.dp, 10.dp, 0.dp)
             )
             Text(
                 text = "Select what you want to track",
                 style = MaterialTheme.typography.body2,
-                modifier = Modifier.padding(20.dp, 15.dp, 15.dp, 0.dp)
+                modifier = Modifier.padding(20.dp, 5.dp, 10.dp, 0.dp)
             )
             LazyRow {
                 items(
@@ -102,29 +101,29 @@ fun AddSymptomScreen(
 //                        CardEntryItem.Mood
                     )
                 ) {
-                    SelectSymptomCard(item = it, onSelect = { viewModel.selectTrackingType(it.type)})
+                    SelectSymptomCard(item = it,
+                        onSelect = { viewModel.selectTrackingType(it.type) })
                 }
             }
             Card(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(0.dp, 20.dp, 0.dp, 0.dp),
+                    .padding(0.dp, 5.dp, 0.dp, 0.dp),
                 backgroundColor = White,
                 elevation = 0.dp,
                 shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
             ) {
                 Column(
                     Modifier
-                        .padding(20.dp)
+                        .padding(15.dp)
                         .fillMaxHeight(1f),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
-                        Text(uiState.currentSymptom.displayString, fontWeight = FontWeight.W800)
-                        uiState.symptomInputMap[uiState.currentSymptom]?.forEachIndexed { index, option ->
+                    Text(uiState.currentSymptom.displayString, fontWeight = FontWeight.W800)
+                    LazyColumn(modifier = Modifier.fillMaxHeight(0.8f)){
+                        itemsIndexed(uiState.symptomInputMap[uiState.currentSymptom]!!) { index, option ->
                             if (option is SingleChoiceOption) {
-                                SingleChoiceOptionComponent(
-                                    singleChoice = option,
+                                SingleChoiceOptionComponent(singleChoice = option,
                                     onAnswer = { selectedAnswer ->
                                         viewModel.answerQuestion(index, selectedAnswer)
                                     },
@@ -132,10 +131,8 @@ fun AddSymptomScreen(
                                         viewModel.deselectOption(index, deselectedAnswer)
                                     })
                             }
-
                             if (option is MultipleChoiceOption) {
-                                MultipleChoiceOptionComponent(
-                                    multipleChoice = option,
+                                MultipleChoiceOptionComponent(multipleChoice = option,
                                     onAnswer = { selectedAnswer ->
                                         viewModel.answerQuestion(index, selectedAnswer)
                                     },
@@ -145,20 +142,19 @@ fun AddSymptomScreen(
                             }
                         }
                     }
-
                     Button(
-                        label = "Save Data",
-                        enabled = uiState.saveButtonEnabled,
-                        onClick = {
+                        label = "Save Data", enabled = uiState.saveButtonEnabled, onClick = {
                             coroutineScope.launch {
-                                viewModel.saveData(currentDate)}
+                                viewModel.saveData(currentDate)
+                            }
                             navController.popBackStack()
-                        },
-                        primary = false,
-                        modifier = Modifier
+                        }, primary = false, modifier = Modifier
                     )
                 }
+
             }
+
         }
     }
 }
+

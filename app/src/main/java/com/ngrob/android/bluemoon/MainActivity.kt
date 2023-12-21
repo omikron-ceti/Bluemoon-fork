@@ -15,6 +15,9 @@ import androidx.compose.material.BottomNavigationItem
 import androidx.compose.material.Icon
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -27,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -51,12 +55,15 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedOrientation = (ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
         setContent {
+            val windowSizeClass = calculateWindowSizeClass(this)
+
             BluemoonTheme {
-                BluemoonApp()
+                BluemoonApp(windowSizeClass)
             }
         }
     }
@@ -89,6 +96,7 @@ fun GreetingText(
 
 @Composable
 fun BluemoonApp(
+    windowSizeClass: WindowSizeClass,
     viewModel: BluemoonAppViewModel = hiltViewModel()
 ) {
     val navController = rememberNavController()
@@ -137,10 +145,10 @@ fun BluemoonApp(
                                     icon = {})
                             } else {
                                 BottomNavigationItem(
-                                    icon = { Icon(screen.icon, contentDescription = null) },
+                                    icon = { Icon(screen.icon, contentDescription = screen.label) },
                                     selectedContentColor = Gray900,
                                     unselectedContentColor = Gray600,
-                                    label = null,
+                                    label = { Text(text = screen.label) },
                                     selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true,
                                     onClick = {
                                         navController.navigate(screen.route) {
@@ -151,9 +159,9 @@ fun BluemoonApp(
                                                 saveState = true
                                             }
                                             // Avoid multiple copies of the same destination when
-                                            // reselecting the same item
+                                            // re selecting the same item
                                             launchSingleTop = true
-                                            // Restore state when reselecting a previously selected item
+                                            // Restore state when re selecting a previously selected item
                                             restoreState = true
                                         }
                                     }
@@ -169,14 +177,14 @@ fun BluemoonApp(
         NavHost(
             navController,
             startDestination = BottomNavItem.Dashboard.route,
-            enterTransition ={ EnterTransition.None},
-            exitTransition ={ ExitTransition.None},
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(BottomNavItem.Dashboard.route) {
                 DashboardScreen(
                     navController,
-                    )
+                )
             }
             composable(BottomNavItem.Calendar.route) {
                 CalendarScreen(
@@ -205,10 +213,11 @@ fun BluemoonApp(
 
 }
 
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview(showBackground = true)
 @Composable
 fun DefaultPreview() {
     BluemoonTheme {
-        BluemoonApp()
+        BluemoonApp(windowSizeClass = WindowSizeClass.calculateFromSize(size = DpSize.Unspecified))
     }
 }

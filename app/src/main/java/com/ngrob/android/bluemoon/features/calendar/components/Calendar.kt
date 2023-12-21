@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -75,16 +74,16 @@ fun CustomWeekHeader(daysOfWeek: List<DayOfWeek>) {
 @SuppressLint("SuspiciousIndentation")
 @Composable
 fun CustomDay(
+    modifier: Modifier = Modifier,
     state: DayState<DynamicSelectionState>,
     isBleedingDay: Boolean
 ) {
     val selectionState = state.selectionState
     val date = state.date
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .size(60.dp)
-            .padding(10.dp)
+        modifier = modifier
+            .size(45.dp)
+            .padding(5.dp)
             .clip(CircleShape)
             .background(if (selectionState.isDateSelected(date)) Gray600 else Color.Transparent)
             .clickable { selectionState.onDateSelected(date) }, contentAlignment = Alignment.Center
@@ -121,7 +120,7 @@ fun Calendar(
         Modifier.background(color = Gray900),
         dayContent = { dayState ->
             val isBleedingDay = dayState.date in bleedingDays
-            CustomDay(state = dayState, isBleedingDay)
+            CustomDay(modifier = Modifier.align(Alignment.Center), state = dayState, isBleedingDay)
         },
         daysOfWeekHeader = { CustomWeekHeader(daysOfWeek = it) },
         showAdjacentMonths = false,

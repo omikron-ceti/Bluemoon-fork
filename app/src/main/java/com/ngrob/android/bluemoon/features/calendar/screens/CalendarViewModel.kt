@@ -54,6 +54,7 @@ class CalendarViewModel @Inject constructor(
     init {
         selectDay(LocalDate.now())
     }
+
     fun selectDay(newDay: LocalDate) {
         fetchEntries?.cancel()
         fetchEntries = viewModelScope.launch {
@@ -61,11 +62,12 @@ class CalendarViewModel @Inject constructor(
             val bleedingEntryOfDay = bleedingRepository.getBleedingEntryOfDay(newDay)
             val sexEntries = sexRepository.getSexWithContraceptivesOfDate(newDay)
             val bleedingItemFlow = bleedingEntryOfDay.map { bleedingEntry ->
-                if (bleedingEntry != null){
-                    val bleedingStrength = if (bleedingEntry.strength != null)  bleedingEntry.strength.toString() else "Not logged"
+                if (bleedingEntry != null) {
+                    val bleedingStrength =
+                        if (bleedingEntry.strength != null) bleedingEntry.strength.toString() else "Not logged"
                     return@map listOf(
                         TrackedItem(
-                            id= bleedingEntry.id!!,
+                            id = bleedingEntry.id!!,
                             loggedAt = LocalDateTime.parse(
                                 bleedingEntry.loggedAt, DateTimeFormatter.ISO_DATE_TIME
                             ) ?: LocalDateTime.now(), values = mapOf(
@@ -79,7 +81,7 @@ class CalendarViewModel @Inject constructor(
             val sexItemsFlow = sexEntries.map { entries ->
                 entries.map { entry ->
                     TrackedItem(
-                        id= entry.sex.id!!,
+                        id = entry.sex.id!!,
                         loggedAt = LocalDateTime.parse(
                             entry.sex.loggedAt, DateTimeFormatter.ISO_DATE_TIME
                         ) ?: LocalDateTime.now(),
@@ -105,11 +107,11 @@ class CalendarViewModel @Inject constructor(
         }
     }
 
-    fun onDismissed(value: TrackedItem){
+    fun onDismissed(value: TrackedItem) {
         print(value.id)
         viewModelScope.launch {
-            withContext(Dispatchers.IO){
-                when(value.cardEntryItem.type){
+            withContext(Dispatchers.IO) {
+                when (value.cardEntryItem.type) {
                     TrackingTypes.BLEEDING -> bleedingRepository.deleteBleedingById(value.id)
                     TrackingTypes.SEX -> sexRepository.deleteSexById(value.id)
                     TrackingTypes.MOOD -> TODO()
@@ -119,6 +121,7 @@ class CalendarViewModel @Inject constructor(
         }
 
     }
+
     fun onMonthChanged(newMonth: YearMonth) {
         fetchBleeding?.cancel()
         fetchBleeding = viewModelScope.launch {

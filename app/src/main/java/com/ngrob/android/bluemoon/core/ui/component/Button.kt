@@ -23,7 +23,7 @@ fun Button(
     label: String,
     enabled: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier= Modifier,
+    modifier: Modifier = Modifier,
     primary: Boolean
 ) {
     androidx.compose.material.Button(

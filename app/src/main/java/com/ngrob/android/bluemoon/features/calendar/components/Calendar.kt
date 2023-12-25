@@ -15,6 +15,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -76,7 +77,8 @@ fun CustomWeekHeader(daysOfWeek: List<DayOfWeek>) {
 fun CustomDay(
     modifier: Modifier = Modifier,
     state: DayState<DynamicSelectionState>,
-    isBleedingDay: Boolean
+    isBleedingDay: Boolean,
+    isPredictedBleedingDate: Boolean,
 ) {
     val selectionState = state.selectionState
     val date = state.date
@@ -99,9 +101,10 @@ fun CustomDay(
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .size(5.dp)
                     .clip(CircleShape)
-                    .background(if (isBleedingDay) BleedingRed else Color.Transparent)
+                    .size(8.dp)
+                    .alpha(if (isPredictedBleedingDate) 0.5f else 1f)
+                    .background(if (isBleedingDay || isPredictedBleedingDate) BleedingRed else Color.Transparent)
             )
         }
 
@@ -113,14 +116,16 @@ fun CustomDay(
 fun Calendar(
     modifier: Modifier = Modifier,
     calendarState: CalendarState<DynamicSelectionState>,
-    bleedingDays: List<LocalDate>
+    bleedingDays: List<LocalDate>,
+    predictedBleedingDays: List<LocalDate>
 ) {
 
     SelectableCalendar(
         Modifier.background(color = Gray900),
         dayContent = { dayState ->
             val isBleedingDay = dayState.date in bleedingDays
-            CustomDay(modifier = Modifier.align(Alignment.Center), state = dayState, isBleedingDay)
+            val isPredictedBleedingDay = dayState.date in predictedBleedingDays
+            CustomDay(modifier = Modifier.align(Alignment.Center), state = dayState, isBleedingDay, isPredictedBleedingDay)
         },
         daysOfWeekHeader = { CustomWeekHeader(daysOfWeek = it) },
         showAdjacentMonths = false,
@@ -135,7 +140,8 @@ fun CalendarPreview() {
     BluemoonTheme {
         Calendar(
             calendarState = rememberSelectableCalendarState(),
-            bleedingDays = listOf(LocalDate.now())
+            bleedingDays = listOf(LocalDate.now()),
+            predictedBleedingDays = listOf(LocalDate.now().plusDays(2))
         )
     }
 }

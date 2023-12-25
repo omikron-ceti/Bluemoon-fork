@@ -200,13 +200,14 @@ fun CalendarScreen(
 
                 if (monthCalendarVisible) {
                     Calendar(
-                        modifier, calendarState = calendarState, bleedingDays = bleedingDays.value
+                        modifier, calendarState = calendarState, bleedingDays = bleedingDays.value, predictedBleedingDays = uiState.bleedingDaysPredicted
                     )
                 } else {
                     WeekCalendar(
                         modifier,
                         calendarState = weekCalendarState,
-                        bleedingDays = bleedingDays.value
+                        bleedingDays = bleedingDays.value,
+                        predictedBleedingDays = uiState.bleedingDaysPredicted
                     )
                 }
 

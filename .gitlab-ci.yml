@@ -136,6 +136,5 @@ deployRelaseOnGitlab:
         --header 'PRIVATE-TOKEN: $API_TOKEN' \
         'https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/releases/$CI_COMMIT_TAG/assets/links')"
       - "if [[ '$response' != 2* ]];  then
-          echo 'Api repsonse code: $response'
-          exit 1
+          echo 'Api repsonse code: $response' && exit 1
         fi"

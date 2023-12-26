@@ -38,6 +38,7 @@ import java.time.format.FormatStyle
 
 @Composable
 fun CustomEditDay(
+    modifier: Modifier =Modifier,
     state: DayState<EmptySelectionState>,
     isBleedingDay: Boolean,
     cycleDay: Long?,
@@ -46,7 +47,7 @@ fun CustomEditDay(
     val selectionState = state.selectionState
     val date = state.date
     val dateFormatted = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
-    Box(modifier = Modifier.padding(5.dp)) {
+    Box(modifier = modifier.padding(5.dp)) {
         Box(
             modifier = Modifier
                 .padding(2.dp)
@@ -112,7 +113,8 @@ fun EditCalendar(
             val isBleedingDay = dayState.date in bleedingDays
             val cycleDay =
                 if (isBleedingDay) cycleTracker.getCycleDayOfBleedingDate(dayState.date) else null
-            CustomEditDay(dayState, isBleedingDay, cycleDay, onDayClicked)
+
+            CustomEditDay(modifier = Modifier.align(Alignment.Center), dayState, isBleedingDay, cycleDay, onDayClicked)
         },
         daysOfWeekHeader = { CustomWeekHeader(daysOfWeek = it) },
         showAdjacentMonths = false,

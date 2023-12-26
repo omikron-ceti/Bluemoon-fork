@@ -8,28 +8,29 @@ Bluemoon is an open source menstruation tracker with privacy features out of the
 ![Alt text](header.png?raw=true "Header")
 
 ## Installation
-The app is currently in development so no official download yet :(
 
-One can find a current version of the apk in the release tab on this page as soon as the first release is ready
+One can find a current version of the apk on F-droid
 
-<!-- TODO: Link to apk release on github -->
+[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
+alt="Get it on F-Droid"
+height="80">](https://f-droid.org/packages/ch.nilsgrob.android.bluemoon/)
 
-<!-- TODO: Badges and link to store when finished -->
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+The release on the google play store is currently in the testing phase and a public version available in January / February of 2024.
 
 ## Support
 If you encountered any problems with the app please let us know so we can improve the application further. You can open a issue here on github.
 
 ## Roadmap
+Some of the features planned in the future are listed below:
+
+- [ ] Predict upcoming periods based on previous
 - [ ] Import Export functionality
 - [ ] Reminders for tracking period
-- [ ] Statistics overview for 
+- [ ] Statistics overview for cycles
 - [ ] Fertility tracking possibility with the NFP rule.
 
 ## Contributing
-Any contributions are welcome.
+Any contributions are welcome. See the issue page for tasks which could be done. You can open an pull request at any time.
 
 ## Authors and acknowledgment
 The app was initially created and bootstrapped by Nils Grob.
@@ -38,5 +39,5 @@ The app was initially created and bootstrapped by Nils Grob.
 The project is licenced under the GNU GPLv3 license.
 
 ## Project status
-The project is currently a work in progress. The first release is planned for the start of 2024.
+The project hit it's first release on december 2023.
 

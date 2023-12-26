@@ -1,0 +1,4 @@
+v1.0.2-alpha:
+- Changes:
+  - Fixed accessibility issues
+  - Fixed UI for smaller devices

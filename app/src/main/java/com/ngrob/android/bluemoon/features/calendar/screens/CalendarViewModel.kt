@@ -2,6 +2,7 @@ package com.ngrob.android.bluemoon.features.calendar.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ngrob.android.bluemoon.MenstruationCycleTracker
 import com.ngrob.android.bluemoon.core.data.repository.BleedingRepository
 import com.ngrob.android.bluemoon.core.data.repository.SexRepository
 import com.ngrob.android.bluemoon.core.domain.GetAllBleedingDaysOfMonthUseCase
@@ -37,6 +38,7 @@ data class CalendarUiState(
     val currentMonth: YearMonth = YearMonth.now(),
     val bleedingDays: Flow<List<LocalDate>> = emptyFlow(),
     val dayEntries: Flow<List<TrackedItem>> = emptyFlow(),
+    val bleedingDaysPredicted: List<LocalDate> = emptyList(),
     val fabVisible: Boolean = true
 )
 
@@ -50,9 +52,18 @@ class CalendarViewModel @Inject constructor(
     val uiState = _uiState.asStateFlow()
     private var fetchBleeding: Job? = null
     private var fetchEntries: Job? = null
+    private var menstruationCycleTracker: MenstruationCycleTracker = MenstruationCycleTracker()
 
     init {
         selectDay(LocalDate.now())
+        viewModelScope.launch {
+            val bleedingDays = withContext(Dispatchers.IO) {
+                bleedingRepository.getAllBleedingDates()
+            }
+            bleedingDays.collect { bleedingDates ->
+                menstruationCycleTracker = MenstruationCycleTracker(bleedingDates)
+            }
+        }
     }
 
     fun selectDay(newDay: LocalDate) {
@@ -128,9 +139,10 @@ class CalendarViewModel @Inject constructor(
             val newBleedingDays = withContext(Dispatchers.IO) {
                 getAllBleedingDaysOfMonth(newMonth)
             }
+            val newPredictedBleedingDays = menstruationCycleTracker.predictPeriodDaysOfMonth(newMonth)
             _uiState.update { currentState ->
                 currentState.copy(
-                    currentMonth = newMonth, bleedingDays = newBleedingDays
+                    currentMonth = newMonth, bleedingDays = newBleedingDays, bleedingDaysPredicted = newPredictedBleedingDays
                 )
             }
         }

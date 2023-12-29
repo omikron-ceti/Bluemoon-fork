@@ -19,6 +19,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -59,8 +60,9 @@ fun WeekHeader(weekState: WeekState) {
 @Composable
 fun CustomWeekDay(
     state: DayState<DynamicSelectionState>,
-    isBleedingDay: Boolean
-) {
+    isBleedingDay: Boolean,
+    isPredictedBleedingDate: Boolean,
+    ) {
     val selectionState = state.selectionState
     val date = state.date
     Box(
@@ -98,9 +100,9 @@ fun CustomWeekDay(
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(if (isBleedingDay) BleedingRed else Color.Transparent)
+                        .size(8.dp)
+                        .clip(CircleShape).alpha(if (isPredictedBleedingDate) 0.5f else 1f)
+                        .background(if (isBleedingDay || isPredictedBleedingDate) BleedingRed else Color.Transparent)
                 )
             }
         }
@@ -111,7 +113,9 @@ fun CustomWeekDay(
 fun WeekCalendar(
     modifier: Modifier = Modifier,
     calendarState: WeekCalendarState<DynamicSelectionState>,
-    bleedingDays: List<LocalDate>
+    bleedingDays: List<LocalDate>,
+    predictedBleedingDays: List<LocalDate>
+
 ) {
 
     SelectableWeekCalendar(
@@ -120,7 +124,8 @@ fun WeekCalendar(
             .padding(0.dp, 0.dp, 0.dp, 10.dp),
         dayContent = { dayState ->
             val isBleedingDay = dayState.date in bleedingDays
-            CustomWeekDay(state = dayState, isBleedingDay)
+            val isPredictedBleedingDay = dayState.date in predictedBleedingDays
+            CustomWeekDay(state = dayState, isBleedingDay, isPredictedBleedingDay)
         },
         horizontalSwipeEnabled = true,
         weekHeader = { WeekHeader(weekState = it) },
@@ -135,7 +140,8 @@ fun WeekCalendarPreview() {
     BluemoonTheme {
         WeekCalendar(
             calendarState = rememberSelectableWeekCalendarState(),
-            bleedingDays = listOf(LocalDate.now())
+            bleedingDays = listOf(LocalDate.now()),
+            predictedBleedingDays = listOf(LocalDate.now().plusDays(1L))
         )
     }
 }

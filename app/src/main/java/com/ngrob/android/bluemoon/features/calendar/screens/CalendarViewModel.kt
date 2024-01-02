@@ -62,6 +62,12 @@ class CalendarViewModel @Inject constructor(
             }
             bleedingDays.collect { bleedingDates ->
                 menstruationCycleTracker = MenstruationCycleTracker(bleedingDates)
+                val newPredictedBleeding =
+                    menstruationCycleTracker.predictPeriodDaysOfMonth(YearMonth.now())
+                _uiState.update { currentState ->
+                    currentState.copy(bleedingDaysPredicted = newPredictedBleeding)
+                }
+
             }
         }
     }
@@ -139,10 +145,13 @@ class CalendarViewModel @Inject constructor(
             val newBleedingDays = withContext(Dispatchers.IO) {
                 getAllBleedingDaysOfMonth(newMonth)
             }
-            val newPredictedBleedingDays = menstruationCycleTracker.predictPeriodDaysOfMonth(newMonth)
+            val newPredictedBleedingDays =
+                menstruationCycleTracker.predictPeriodDaysOfMonth(newMonth)
             _uiState.update { currentState ->
                 currentState.copy(
-                    currentMonth = newMonth, bleedingDays = newBleedingDays, bleedingDaysPredicted = newPredictedBleedingDays
+                    currentMonth = newMonth,
+                    bleedingDays = newBleedingDays,
+                    bleedingDaysPredicted = newPredictedBleedingDays
                 )
             }
         }

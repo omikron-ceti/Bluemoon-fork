@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Card
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
@@ -40,15 +42,16 @@ import com.ngrob.android.bluemoon.BuildConfig
 import com.ngrob.android.bluemoon.core.ui.theme.Gray600
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
+import de.raphaelebner.roomdatabasebackup.core.RoomBackup
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
+    roomBackup: RoomBackup,
 ) {
     val openAlertDialog = remember { mutableStateOf(false) }
-
 
     val createdBy = buildAnnotatedString {
         withStyle(
@@ -82,9 +85,81 @@ fun SettingsScreen(
                 elevation = 0.dp,
                 shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
             ) {
-                Column {
+                Column(modifier= Modifier.verticalScroll(rememberScrollState(0))) {
                     Spacer(modifier.padding(10.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column {
+                            Text(
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                                text = "Backup",
+                                fontWeight = FontWeight.W500,
+                                fontSize = 18.sp,
+                                color = Gray900
+                            )
+                            Text(
+                                modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
+                                text = "Backup all your data\nto a file",
+                                fontWeight = FontWeight.W500,
+                                fontSize = 12.sp,
+                                color = Gray900
+                            )
+                        }
 
+                        TextButton(
+                            enabled = true,
+                            onClick = {
+                                viewModel.backupData(roomBackup)
+                            },
+                            modifier = Modifier
+                                .padding(horizontal = 20.dp)
+                                .align(Alignment.Bottom)
+                        ) {
+                            Text(text = "Backup Data", color = Gray900)
+                        }
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column {
+                            Text(
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                                text = "Restore",
+                                fontWeight = FontWeight.W500,
+                                fontSize = 18.sp,
+                                color = Gray900
+                            )
+                            Text(
+                                modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
+                                text = "Restore data from a \nbackup file",
+                                fontWeight = FontWeight.W500,
+                                fontSize = 12.sp,
+                                color = Gray900
+                            )
+                        }
+
+                        TextButton(
+                            enabled = true,
+                            onClick = {
+                                viewModel.restoreData(roomBackup)
+                            },
+                            modifier = Modifier
+                                .padding(horizontal = 20.dp)
+                                .align(Alignment.Bottom)
+                        ) {
+                            Text(text = "Restore Data", color = Gray900)
+                        }
+                    }
+                    Spacer(
+                        modifier
+                            .padding(20.dp)
+                            .height(1.dp)
+                            .border(2.dp, Color.Gray)
+                            .fillMaxWidth()
+                    )
                     Row(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth()
@@ -125,6 +200,7 @@ fun SettingsScreen(
                             .border(2.dp, Color.Gray)
                             .fillMaxWidth()
                     )
+
                     Column {
                         Text(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
@@ -149,8 +225,6 @@ fun SettingsScreen(
                                 }
 
                             }
-
-
                         } )
                     }
                 }

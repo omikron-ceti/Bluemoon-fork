@@ -1,0 +1,5 @@
+v1.0.3-alpha:
+- Changes:
+  - Added upcoming period predictions in calendar view
+  - Added backup & restore functionality
+  - Fixed some minor UI problems

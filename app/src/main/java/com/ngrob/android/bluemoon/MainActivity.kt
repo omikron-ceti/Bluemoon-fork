@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
@@ -52,18 +53,22 @@ import com.ngrob.android.bluemoon.features.edit_period.screens.EditPeriodScreen
 import com.ngrob.android.bluemoon.features.settings.screens.SettingsScreen
 import com.ngrob.android.bluemoon.features.symptom.screens.AddSymptomScreen
 import dagger.hilt.android.AndroidEntryPoint
+import de.raphaelebner.roomdatabasebackup.core.RoomBackup
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    private lateinit var roomBackup: RoomBackup
+
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        roomBackup = RoomBackup(this@MainActivity)
         requestedOrientation = (ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
         setContent {
             val windowSizeClass = calculateWindowSizeClass(this)
-
             BluemoonTheme {
-                BluemoonApp(windowSizeClass)
+                BluemoonApp(roomBackup, windowSizeClass)
             }
         }
     }
@@ -96,6 +101,7 @@ fun GreetingText(
 
 @Composable
 fun BluemoonApp(
+    roomBackup: RoomBackup,
     windowSizeClass: WindowSizeClass,
     viewModel: BluemoonAppViewModel = hiltViewModel()
 ) {
@@ -199,7 +205,9 @@ fun BluemoonApp(
                 )
             }
             composable(BottomNavItem.Settings.route) {
-                SettingsScreen()
+                SettingsScreen(
+                    roomBackup=roomBackup
+                )
             }
             composable(Route.AddSymptom.route) {
                 AddSymptomScreen(navController, currentDate = uiState.selectedDay)
@@ -218,6 +226,7 @@ fun BluemoonApp(
 @Composable
 fun DefaultPreview() {
     BluemoonTheme {
-        BluemoonApp(windowSizeClass = WindowSizeClass.calculateFromSize(size = DpSize.Unspecified))
+        BluemoonApp(windowSizeClass = WindowSizeClass.calculateFromSize(size = DpSize.Unspecified), roomBackup = RoomBackup(
+            LocalContext.current))
     }
 }

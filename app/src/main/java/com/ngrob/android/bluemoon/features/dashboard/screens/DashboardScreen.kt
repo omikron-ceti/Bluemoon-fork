@@ -42,9 +42,9 @@ import com.ngrob.android.bluemoon.features.dashboard.components.PhaseBarData
 import com.ngrob.android.bluemoon.features.dashboard.components.WeekCalendar
 import io.github.boguszpawlowski.composecalendar.rememberWeekCalendarState
 import java.time.LocalDate
-import java.time.Period
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -59,8 +59,8 @@ fun DashboardScreen(
     var currentPeriodLength = 0
     val recentCycle = uiState.cycleTracker.getRecentCycle()
     if (recentCycle != null) {
-        cycleDayNumber = Period.between(recentCycle.startDate, LocalDate.now()).days + 1
-        currentPeriodLength = Period.between(recentCycle.startDate, recentCycle.endDate).days + 1
+        cycleDayNumber = (ChronoUnit.DAYS.between(recentCycle.startDate, LocalDate.now()) + 1).toInt()
+        currentPeriodLength = (ChronoUnit.DAYS.between(recentCycle.startDate, recentCycle.endDate)+ 1).toInt()
     }
 
     val calendarState = rememberWeekCalendarState()

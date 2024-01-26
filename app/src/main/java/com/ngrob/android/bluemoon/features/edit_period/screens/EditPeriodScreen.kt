@@ -29,10 +29,10 @@ import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
 import com.ngrob.android.bluemoon.features.edit_period.components.EditCalendar
 import io.github.boguszpawlowski.composecalendar.rememberCalendarState
-import java.time.Period
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.temporal.ChronoUnit
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -52,10 +52,10 @@ fun EditPeriodScreen(
     var periodStart = "-"
     if (currentCycle != null) {
         periodLength = "${
-            Period.between(
+            ChronoUnit.DAYS.between(
                 currentCycle.startDate,
                 currentCycle.endDate
-            ).days + 1
+            ) + 1
         } Days"
         periodEnd = currentCycle.endDate.format(
             DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)

@@ -153,7 +153,7 @@ fun DashboardScreen(
                         if (recentCycle != null) {
                             Text(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = "Your in the ${if (cycleDayNumber - 14 < 0) "first" else "second"} phase of your cycle",
+                                text = "You're in the ${if (cycleDayNumber - 14 < 0) "first" else "second"} phase of your cycle",
                                 fontSize = 16.sp,
                                 color = Gray900
                             )

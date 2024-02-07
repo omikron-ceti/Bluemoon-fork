@@ -1,0 +1,5 @@
+v1.0.4:
+- Changes:
+  - Added ability to track the pill - You can enable this feature in the settings
+  - Fixed typo on dashboard
+  - Fixed wrong calculation of the current cycle day

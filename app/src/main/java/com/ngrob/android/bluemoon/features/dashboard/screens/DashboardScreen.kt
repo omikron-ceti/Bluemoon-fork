@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Card
 import androidx.compose.material.Text
 import androidx.compose.material3.Button
@@ -158,53 +160,56 @@ fun DashboardScreen(
                             fontSize = 18.sp,
                             color = Gray900
                         )
-                        if (recentCycle != null) {
-                            androidx.compose.material3.Card(
-                                colors = CardDefaults.elevatedCardColors(containerColor = Color.White),
-                                modifier =
-                                Modifier
-                                    .height(120.dp)
-                                    .padding(vertical = 8.dp, horizontal = 20.dp)
-                                    .fillMaxWidth()
-                                    .shadow(
-                                        2.dp, shape = RoundedCornerShape(12.dp)
-                                    ),
-                            ) {
-                                Box(modifier = Modifier.padding(6.dp)) {
-                                    Column(
-                                        Modifier.fillMaxSize(),
-                                    ) {
-                                        Text(
-                                            text = "Cycle",
-                                            fontSize = 20.sp,
-                                            fontWeight = FontWeight.W500,
-                                        )
-                                        Column {
+                        Column(Modifier.verticalScroll(rememberScrollState(0))) {
+                            if (recentCycle != null) {
+                                androidx.compose.material3.Card(
+                                    colors = CardDefaults.elevatedCardColors(containerColor = Color.White),
+                                    modifier =
+                                    Modifier
+                                        .height(120.dp)
+                                        .padding(vertical = 8.dp, horizontal = 20.dp)
+                                        .fillMaxWidth()
+                                        .shadow(
+                                            2.dp, shape = RoundedCornerShape(12.dp)
+                                        ),
+                                ) {
+                                    Box(modifier = Modifier.padding(6.dp)) {
+                                        Column(
+                                            Modifier.fillMaxSize(),
+                                        ) {
                                             Text(
-                                                text = "You're in the ${if (cycleDayNumber - 14 < 0) "first" else "second"} phase of your cycle",
-                                                fontSize = 16.sp,
-                                                color = Gray900
+                                                text = "Cycle",
+                                                fontSize = 20.sp,
+                                                fontWeight = FontWeight.W500,
                                             )
-                                            Text(
-                                                text = "The chance to get pregnant is ${if (cycleDayNumber in 11..20) "high" else "low"}",
-                                                fontSize = 16.sp,
-                                                color = Gray900
-                                            )
-                                        }
+                                            Column {
+                                                Text(
+                                                    text = "You're in the ${if (cycleDayNumber - 14 < 0) "first" else "second"} phase of your cycle",
+                                                    fontSize = 16.sp,
+                                                    color = Gray900
+                                                )
+                                                Text(
+                                                    text = "The chance to get pregnant is ${if (cycleDayNumber in 11..20) "high" else "low"}",
+                                                    fontSize = 16.sp,
+                                                    color = Gray900
+                                                )
+                                            }
 
+                                        }
                                     }
                                 }
                             }
+                            if (uiState.showPillAction) {
+                                PillActionCard(
+                                    takePill = { viewModel.takePill() },
+                                    todayCount = uiState.pillState!!.todayCount,
+                                    totalPillNumber = uiState.pillState!!.pillRecipe.numberOfPills,
+                                    isIntakePaused = uiState.pillState!!.isIntakePaused,
+                                    pillTaken = uiState.pillState!!.pillTaken
+                                )
+                            }
                         }
-                        if (uiState.showPillAction) {
-                            PillActionCard(
-                                takePill = { viewModel.takePill() },
-                                todayCount = uiState.pillState!!.todayCount,
-                                totalPillNumber = uiState.pillState!!.pillRecipe.numberOfPills,
-                                isIntakePaused = uiState.pillState!!.isIntakePaused,
-                                pillTaken = uiState.pillState!!.pillTaken
-                            )
-                        }
+
                     }
                 }
             }

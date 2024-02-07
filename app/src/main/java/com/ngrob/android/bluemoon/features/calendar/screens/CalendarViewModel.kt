@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ngrob.android.bluemoon.MenstruationCycleTracker
 import com.ngrob.android.bluemoon.core.data.repository.BleedingRepository
+import com.ngrob.android.bluemoon.core.data.repository.PillRepository
 import com.ngrob.android.bluemoon.core.data.repository.SexRepository
 import com.ngrob.android.bluemoon.core.domain.GetAllBleedingDaysOfMonthUseCase
 import com.ngrob.android.bluemoon.features.calendar.components.CardEntryItem
@@ -47,6 +48,7 @@ class CalendarViewModel @Inject constructor(
     private val getAllBleedingDaysOfMonth: GetAllBleedingDaysOfMonthUseCase,
     private val sexRepository: SexRepository,
     private val bleedingRepository: BleedingRepository,
+    private val pillRepository: PillRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CalendarUiState())
     val uiState = _uiState.asStateFlow()
@@ -78,6 +80,23 @@ class CalendarViewModel @Inject constructor(
             val newFabVisible = newDay <= LocalDate.now()
             val bleedingEntryOfDay = bleedingRepository.getBleedingEntryOfDay(newDay)
             val sexEntries = sexRepository.getSexWithContraceptivesOfDate(newDay)
+            val pillEntry = pillRepository.getPillOfDay(newDay)
+
+            val pillItemFlow = pillEntry.map { pill ->
+                if (pill != null) {
+                    return@map listOf(
+                        TrackedItem(
+                            id = pill.id!!,
+                            loggedAt = LocalDateTime.parse(
+                                pill.loggedAt, DateTimeFormatter.ISO_DATE_TIME
+                            ) ?: LocalDateTime.now(),
+                            values = mapOf("type" to listOf("Birth control")),
+                            cardEntryItem = CardEntryItem.Medication
+                        )
+                    )
+                }
+                listOf()
+            }
             val bleedingItemFlow = bleedingEntryOfDay.map { bleedingEntry ->
                 if (bleedingEntry != null) {
                     val bleedingStrength =
@@ -111,10 +130,16 @@ class CalendarViewModel @Inject constructor(
                 }
             }
 
-            val dayEntries = bleedingItemFlow.combine(sexItemsFlow, transform = { f1, f2 ->
+            val bleedingAndSex = bleedingItemFlow.combine(sexItemsFlow, transform = { f1, f2 ->
                 val listCombined = f1 + f2
                 listCombined.sortedBy { it.loggedAt }
             })
+
+            val dayEntries = bleedingAndSex.combine(pillItemFlow, transform = { f1, f2 ->
+                val listCombined = f1 + f2
+                listCombined.sortedBy { it.loggedAt }
+            })
+
 
             _uiState.update { currentState ->
                 currentState.copy(
@@ -132,7 +157,7 @@ class CalendarViewModel @Inject constructor(
                     TrackingTypes.BLEEDING -> bleedingRepository.deleteBleedingById(value.id)
                     TrackingTypes.SEX -> sexRepository.deleteSexById(value.id)
                     TrackingTypes.MOOD -> TODO()
-                    TrackingTypes.MEDICATION -> TODO()
+                    TrackingTypes.MEDICATION -> pillRepository.deletePillById(value.id)
                 }
             }
         }

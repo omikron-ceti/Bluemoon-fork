@@ -1,6 +1,7 @@
 package com.ngrob.android.bluemoon.core.database
 
 import com.ngrob.android.bluemoon.core.database.dao.BleedingDao
+import com.ngrob.android.bluemoon.core.database.dao.PillDao
 import com.ngrob.android.bluemoon.core.database.dao.SexDao
 import dagger.Module
 import dagger.Provides
@@ -19,4 +20,9 @@ object DaosModule {
     fun providesSexDao(
         database: BluemoonDatabase,
     ): SexDao = database.sexDao()
+
+    @Provides
+    fun providesPillDao(
+        database: BluemoonDatabase
+    ): PillDao = database.pillDao()
 }

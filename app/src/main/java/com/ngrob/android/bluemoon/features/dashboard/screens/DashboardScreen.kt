@@ -6,15 +6,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Card
 import androidx.compose.material.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,6 +47,7 @@ import com.ngrob.android.bluemoon.core.ui.theme.White
 import com.ngrob.android.bluemoon.features.dashboard.components.CycleCircle
 import com.ngrob.android.bluemoon.features.dashboard.components.GreetingHeader
 import com.ngrob.android.bluemoon.features.dashboard.components.PhaseBarData
+import com.ngrob.android.bluemoon.features.dashboard.components.PillActionCard
 import com.ngrob.android.bluemoon.features.dashboard.components.WeekCalendar
 import io.github.boguszpawlowski.composecalendar.rememberWeekCalendarState
 import java.time.LocalDate
@@ -59,8 +68,10 @@ fun DashboardScreen(
     var currentPeriodLength = 0
     val recentCycle = uiState.cycleTracker.getRecentCycle()
     if (recentCycle != null) {
-        cycleDayNumber = (ChronoUnit.DAYS.between(recentCycle.startDate, LocalDate.now()) + 1).toInt()
-        currentPeriodLength = (ChronoUnit.DAYS.between(recentCycle.startDate, recentCycle.endDate)+ 1).toInt()
+        cycleDayNumber =
+            (ChronoUnit.DAYS.between(recentCycle.startDate, LocalDate.now()) + 1).toInt()
+        currentPeriodLength =
+            (ChronoUnit.DAYS.between(recentCycle.startDate, recentCycle.endDate) + 1).toInt()
     }
 
     val calendarState = rememberWeekCalendarState()
@@ -77,18 +88,17 @@ fun DashboardScreen(
         Column(Modifier.background(color = Gray900)) {
             GreetingHeader(name = "", modifier = Modifier.padding(10.dp, 5.dp, 15.dp, 0.dp))
             WeekCalendar(calendarState = calendarState, bleedingDays = bleedingDays.value)
-            Column(Modifier.scrollable(
-                orientation = Orientation.Vertical,
-                // Scrollable state: describes how to consume
-                // scrolling delta and update offset
-                state = rememberScrollableState { delta ->
-                    scrollOffset += delta
-                    delta
-                }
-            )) {
+            Column(
+                Modifier.scrollable(orientation = Orientation.Vertical,
+                    // Scrollable state: describes how to consume
+                    // scrolling delta and update offset
+                    state = rememberScrollableState { delta ->
+                        scrollOffset += delta
+                        delta
+                    })
+            ) {
                 AnimatedVisibility(
-                    circleVisible,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                    circleVisible, modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
                     CycleCircle(
                         modifier = Modifier
@@ -150,19 +160,54 @@ fun DashboardScreen(
                             fontSize = 18.sp,
                             color = Gray900
                         )
-                        if (recentCycle != null) {
-                            Text(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = "You're in the ${if (cycleDayNumber - 14 < 0) "first" else "second"} phase of your cycle",
-                                fontSize = 16.sp,
-                                color = Gray900
-                            )
-                            Text(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = "The chance to get pregnant is ${if (cycleDayNumber in 11..20) "high" else "low"}",
-                                fontSize = 16.sp,
-                                color = Gray900
-                            )
+                        Column(Modifier.verticalScroll(rememberScrollState(0))) {
+                            if (recentCycle != null) {
+                                androidx.compose.material3.Card(
+                                    colors = CardDefaults.elevatedCardColors(containerColor = Color.White),
+                                    modifier =
+                                    Modifier
+                                        .height(120.dp)
+                                        .padding(vertical = 8.dp, horizontal = 20.dp)
+                                        .fillMaxWidth()
+                                        .shadow(
+                                            2.dp, shape = RoundedCornerShape(12.dp)
+                                        ),
+                                ) {
+                                    Box(modifier = Modifier.padding(6.dp)) {
+                                        Column(
+                                            Modifier.fillMaxSize(),
+                                        ) {
+                                            Text(
+                                                text = "Cycle",
+                                                fontSize = 20.sp,
+                                                fontWeight = FontWeight.W500,
+                                            )
+                                            Column {
+                                                Text(
+                                                    text = "You're in the ${if (cycleDayNumber - 14 < 0) "first" else "second"} phase of your cycle",
+                                                    fontSize = 16.sp,
+                                                    color = Gray900
+                                                )
+                                                Text(
+                                                    text = "The chance to get pregnant is ${if (cycleDayNumber in 11..20) "high" else "low"}",
+                                                    fontSize = 16.sp,
+                                                    color = Gray900
+                                                )
+                                            }
+
+                                        }
+                                    }
+                                }
+                            }
+                            if (uiState.showPillAction) {
+                                PillActionCard(
+                                    takePill = { viewModel.takePill() },
+                                    todayCount = uiState.pillState!!.todayCount,
+                                    totalPillNumber = uiState.pillState!!.pillRecipe.numberOfPills,
+                                    isIntakePaused = uiState.pillState!!.isIntakePaused,
+                                    pillTaken = uiState.pillState!!.pillTaken
+                                )
+                            }
                         }
 
                     }
@@ -171,3 +216,5 @@ fun DashboardScreen(
         }
     }
 }
+
+

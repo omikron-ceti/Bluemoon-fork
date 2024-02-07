@@ -6,30 +6,57 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ngrob.android.bluemoon.MainActivity
 import com.ngrob.android.bluemoon.core.data.repository.BleedingRepository
+import com.ngrob.android.bluemoon.core.data.repository.PillRepository
 import com.ngrob.android.bluemoon.core.data.repository.SexRepository
+import com.ngrob.android.bluemoon.core.data.repository.UserDataRepository
 import com.ngrob.android.bluemoon.core.database.BluemoonDatabase
+import com.ngrob.android.bluemoon.core.model.PillRecipe
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.raphaelebner.roomdatabasebackup.core.RoomBackup
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+
+data class UserEditableSettings(
+    val shouldTrackBirthControl: Boolean = false,
+    val pillRecipe: PillRecipe,
+)
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val blumoonDatabase: BluemoonDatabase,
     private val bleedingRepository: BleedingRepository,
     private val sexRepository: SexRepository,
+    private val pillRepository: PillRepository,
+    private val userDataRepository: UserDataRepository
 ) : ViewModel() {
 
+
+    val uiState = userDataRepository.userData.map {
+        UserEditableSettings(
+            shouldTrackBirthControl = it.trackBirthControl,
+            pillRecipe = it.pillRecipe
+        )
+
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5.seconds.inWholeMilliseconds),
+        initialValue = null
+    )
 
     fun deleteAllData() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 bleedingRepository.deleteAllBleeding()
                 sexRepository.deleteAllSex()
+                pillRepository.deleteAllPills()
             }
         }
     }
@@ -37,12 +64,12 @@ class SettingsViewModel @Inject constructor(
     fun backupData(roomBackup: RoomBackup) {
         roomBackup.backupLocation(RoomBackup.BACKUP_FILE_LOCATION_CUSTOM_DIALOG)
             .database(blumoonDatabase).customBackupFileName(
-            "bluemoon-backup-${
-                LocalDateTime.now().format(
-                    DateTimeFormatter.ISO_LOCAL_DATE_TIME
-                )
-            }"
-        )
+                "bluemoon-backup-${
+                    LocalDateTime.now().format(
+                        DateTimeFormatter.ISO_LOCAL_DATE_TIME
+                    )
+                }"
+            )
             .apply {
                 onCompleteListener { _, message, _ ->
                     Toast.makeText(
@@ -67,5 +94,17 @@ class SettingsViewModel @Inject constructor(
                     if (success) restartApp(Intent(context, MainActivity::class.java))
                 }
             }.restore()
+    }
+
+    fun setTrackBirthControl(shouldTrackBirthControl: Boolean) {
+        viewModelScope.launch {
+            userDataRepository.setTrackBirthControl(shouldTrackBirthControl)
+        }
+    }
+
+    fun setPillRecipe(pillRecipe: PillRecipe) {
+        viewModelScope.launch {
+            userDataRepository.setPillRecipe(pillRecipe)
+        }
     }
 }

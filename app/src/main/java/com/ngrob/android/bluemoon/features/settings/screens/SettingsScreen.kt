@@ -24,6 +24,8 @@ import androidx.compose.material.Text
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -42,6 +44,7 @@ import com.ngrob.android.bluemoon.BuildConfig
 import com.ngrob.android.bluemoon.core.ui.theme.Gray600
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
+import com.ngrob.android.bluemoon.features.settings.components.PillSection
 import de.raphaelebner.roomdatabasebackup.core.RoomBackup
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
@@ -52,6 +55,7 @@ fun SettingsScreen(
     roomBackup: RoomBackup,
 ) {
     val openAlertDialog = remember { mutableStateOf(false) }
+    val uiState by viewModel.uiState.collectAsState()
 
     val createdBy = buildAnnotatedString {
         withStyle(
@@ -65,7 +69,11 @@ fun SettingsScreen(
                 start = 11,
                 end = 20
             )
-            addStyle(style = SpanStyle(textDecoration = TextDecoration.Underline), start = 11, end = 20)
+            addStyle(
+                style = SpanStyle(textDecoration = TextDecoration.Underline),
+                start = 11,
+                end = 20
+            )
         }
     }
     val context = LocalContext.current
@@ -85,8 +93,23 @@ fun SettingsScreen(
                 elevation = 0.dp,
                 shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
             ) {
-                Column(modifier= Modifier.verticalScroll(rememberScrollState(0))) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState(0))) {
                     Spacer(modifier.padding(10.dp))
+                    if (uiState !== null) {
+                        PillSection(
+                            shouldTrackBirthControl = uiState!!.shouldTrackBirthControl,
+                            onShouldTrackBirthControlChanged = { viewModel.setTrackBirthControl(it) },
+                            recipe = uiState!!.pillRecipe,
+                            onRecipeChange = { viewModel.setPillRecipe(it) },
+                        )
+                    }
+                    Spacer(
+                        modifier
+                            .padding(20.dp)
+                            .height(1.dp)
+                            .border(2.dp, Color.Gray)
+                            .fillMaxWidth()
+                    )
                     Row(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth()
@@ -216,16 +239,20 @@ fun SettingsScreen(
                             fontSize = 12.sp,
                             color = Gray900
                         )
-                        ClickableText(modifier= Modifier.padding(vertical = 2.dp, horizontal = 20.dp), text = createdBy, onClick = {offset ->
-                            val clickedRange = createdBy.getStringAnnotations("URL", offset, offset)
-                            clickedRange.firstOrNull()?.let { annotation ->
-                                // Handle the click action, for example, open a browser with the URL
-                                Intent(Intent.ACTION_VIEW, Uri.parse(annotation.item)).also {
-                                    context.startActivity( it, null)
-                                }
+                        ClickableText(
+                            modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
+                            text = createdBy,
+                            onClick = { offset ->
+                                val clickedRange =
+                                    createdBy.getStringAnnotations("URL", offset, offset)
+                                clickedRange.firstOrNull()?.let { annotation ->
+                                    // Handle the click action, for example, open a browser with the URL
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(annotation.item)).also {
+                                        context.startActivity(it, null)
+                                    }
 
-                            }
-                        } )
+                                }
+                            })
                     }
                 }
             }
@@ -266,11 +293,10 @@ fun SettingsScreen(
                         }
                     }
                 )
-
             }
         }
-
     }
 }
+
 
 

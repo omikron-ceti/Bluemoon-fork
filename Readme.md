@@ -9,13 +9,13 @@ Bluemoon is an open source menstruation tracker with privacy features out of the
 
 ## Installation
 
-One can find a current version of the apk on F-droid
+One can find a current version of the app either on F-droid or on Google Play
 
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
 alt="Get it on F-Droid"
 height="80">](https://f-droid.org/packages/ch.nilsgrob.android.bluemoon/)
-
-The release on the google play store is currently in the testing phase and a public version available in January / February of 2024.
+[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=ch.nilsgrob.android.bluemoon&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1)
 
 ## Support
 If you encountered any problems with the app please let us know so we can improve the application further. You can open a issue here on gitlab.

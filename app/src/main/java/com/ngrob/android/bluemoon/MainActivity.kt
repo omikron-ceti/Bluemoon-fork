@@ -20,6 +20,7 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +55,12 @@ import com.ngrob.android.bluemoon.features.settings.screens.SettingsScreen
 import com.ngrob.android.bluemoon.features.symptom.screens.AddSymptomScreen
 import dagger.hilt.android.AndroidEntryPoint
 import de.raphaelebner.roomdatabasebackup.core.RoomBackup
+import android.Manifest
+import android.os.Build
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
+import com.google.accompanist.permissions.shouldShowRationale
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -74,37 +81,34 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable
-fun GreetingText(
-    nav: NavHostController,
-    message: String,
-    from: String,
-    modifier: Modifier = Modifier
-) {
-    Column(verticalArrangement = Arrangement.Top, modifier = modifier.padding(16.dp)) {
-        Text(
-            text = message,
-            fontSize = 100.sp,
-            lineHeight = 150.sp,
-            textAlign = TextAlign.Left
-        )
-        Text(
-            text = from,
-            fontSize = 36.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
 
-    }
-
-}
-
+@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun BluemoonApp(
     roomBackup: RoomBackup,
     windowSizeClass: WindowSizeClass,
     viewModel: BluemoonAppViewModel = hiltViewModel()
 ) {
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val notificationPermissionState =
+            rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
+
+
+        LaunchedEffect(notificationPermissionState) {
+            val permissionResult = notificationPermissionState.status
+
+            if (!permissionResult.isGranted) {
+                if (permissionResult.shouldShowRationale) {
+                    // Show a rationale if needed (optional)
+                } else {
+                    // Request the permission
+                    notificationPermissionState.launchPermissionRequest()
+                }
+            }
+        }
+    }
+
     val navController = rememberNavController()
     val uiState by viewModel.uiState.collectAsState()
 
@@ -151,7 +155,12 @@ fun BluemoonApp(
                                     icon = {})
                             } else {
                                 BottomNavigationItem(
-                                    icon = { Icon(screen.icon, contentDescription = screen.label) },
+                                    icon = {
+                                        Icon(
+                                            screen.icon,
+                                            contentDescription = screen.label
+                                        )
+                                    },
                                     selectedContentColor = Gray900,
                                     unselectedContentColor = Gray600,
                                     label = { Text(text = screen.label) },
@@ -198,15 +207,10 @@ fun BluemoonApp(
                     onSelectedDay = { newDate -> viewModel.selectDay(newDate) })
             }
             composable(BottomNavItem.Statistics.route) {
-                GreetingText(
-                    navController,
-                    message = "Hello",
-                    from = "Statistics"
-                )
             }
             composable(BottomNavItem.Settings.route) {
                 SettingsScreen(
-                    roomBackup=roomBackup
+                    roomBackup = roomBackup
                 )
             }
             composable(Route.AddSymptom.route) {
@@ -217,16 +221,19 @@ fun BluemoonApp(
             }
         }
     }
-
-
 }
+
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview(showBackground = true)
 @Composable
 fun DefaultPreview() {
     BluemoonTheme {
-        BluemoonApp(windowSizeClass = WindowSizeClass.calculateFromSize(size = DpSize.Unspecified), roomBackup = RoomBackup(
-            LocalContext.current))
+        BluemoonApp(
+            windowSizeClass = WindowSizeClass.calculateFromSize(size = DpSize.Unspecified),
+            roomBackup = RoomBackup(
+                LocalContext.current
+            )
+        )
     }
 }

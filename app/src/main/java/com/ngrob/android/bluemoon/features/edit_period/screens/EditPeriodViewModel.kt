@@ -94,11 +94,6 @@ class EditPeriodViewModel @Inject constructor(
                 bleedingRepository.addBleedings(_uiState.value.bleedingDays.stateIn(viewModelScope).value)
                 bleedingRepository.deleteBleedings(_uiState.value.bleedingDatesToDelete)
             }
-
         }
-
-
     }
-
-
 }

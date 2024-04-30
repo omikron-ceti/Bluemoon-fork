@@ -105,6 +105,12 @@ dependencies {
     api 'com.google.protobuf:protobuf-kotlin-lite:3.25.2'
     implementation("com.google.protobuf:protobuf-javalite:3.25.2")
 
+    def accompanist_version = "0.32.0"
+    implementation "com.google.accompanist:accompanist-permissions:$accompanist_version"
+
+    def activity_version = "1.8.2"
+    implementation "androidx.activity:activity-ktx:$activity_version"
+
 }
 
 kapt {

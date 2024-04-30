@@ -1,0 +1,3 @@
+v1.0.5:
+- Added reminder notification - Enable reminders in the settings!
+- Fixed a bug where the application would crash when selecting the first intake date in the pill settings

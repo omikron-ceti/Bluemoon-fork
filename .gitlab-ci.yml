@@ -14,7 +14,7 @@ workflow:
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
       when: never
     - if: $CI_COMMIT_BRANCH
-    - if: $CI_COMMIT_TAG =~ /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/
+    - if: $CI_COMMIT_TAG =~ /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/ && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 variables:
 
@@ -105,15 +105,6 @@ debugTests:
   script:
     - ./gradlew -Pci --console=plain :app:testDebug
 
-releaseTests:
-  needs: [assembleRelease]
-  interruptible: true
-  rules:
-    - if: $CI_COMMIT_TAG =~ /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/
-  stage: test
-  script:
-    - ./gradlew -Pci --console=plain :app:testRelease
-
 
 assembleRelease:
     interruptible: true
@@ -138,6 +129,14 @@ assembleRelease:
         # export the environment statement so we can access it in the release stage
         dotenv: CI_JOB_ID.env
 
+releaseTests:
+  needs: [assembleRelease]
+  interruptible: true
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/ && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  stage: test
+  script:
+    - ./gradlew -Pci --console=plain :app:testRelease
 # Only adds relase build to existing git relase so release needs to be made earlier via the web ui manually
 deployRelaseOnGitlab:
     needs:

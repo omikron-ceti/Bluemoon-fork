@@ -59,7 +59,8 @@ fun PillRecipe(
         mutableStateOf(false)
     }
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = null,
+        initialSelectedDateMillis = firstIntake.atStartOfDay(ZoneId.systemDefault()).toInstant()
+            .toEpochMilli(),
         initialDisplayedMonthMillis = null,
     )
     if (datePickerDialogOpen) {

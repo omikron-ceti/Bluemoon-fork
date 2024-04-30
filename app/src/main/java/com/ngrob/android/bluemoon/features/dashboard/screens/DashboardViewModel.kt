@@ -75,9 +75,9 @@ class DashboardViewModel @Inject constructor(
                     val newCycleTracker = MenstruationCycleTracker(bleedingDates)
                     // Init Button state
                     val recentCycle = newCycleTracker.getRecentCycle()
-                    // TODO add mean cycle length to the check instead of 28
+                    val meanCycleLength = newCycleTracker.getPeriodLengthMean()
                     val newButtonState =
-                        if (recentCycle == null || recentCycle.endDate.plusDays(28) <= LocalDate.now()) {
+                        if (recentCycle == null || recentCycle.endDate.plusDays(meanCycleLength.toLong()) <= LocalDate.now()) {
                             MainButtonState.PERIOD_STARTED
                         } else if (recentCycle.endDate <= LocalDate.now()) {
                             MainButtonState.EDIT_PERIOD

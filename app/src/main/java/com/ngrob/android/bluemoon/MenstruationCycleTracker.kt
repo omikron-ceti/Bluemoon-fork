@@ -85,6 +85,13 @@ class MenstruationCycleTracker() {
         return if (meanPeriodLength != 0) meanPeriodLength else defaultMean
     }
 
+    fun predictStartDateOfUpcomingPeriod(): LocalDate? {
+        if (cycles.size < 2) {
+            return null
+        }
+        val currentCycleStartDate = getRecentCycle()?.startDate ?: return null
+        return currentCycleStartDate.plusDays(meanCycleLength.toLong())
+    }
     private fun predictPeriod(): List<LocalDate> {
         if (cycles.size < 2) {
             return listOf()

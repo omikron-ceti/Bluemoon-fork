@@ -11,10 +11,13 @@ import com.ngrob.android.bluemoon.core.data.repository.SexRepository
 import com.ngrob.android.bluemoon.core.data.repository.UserDataRepository
 import com.ngrob.android.bluemoon.core.database.BluemoonDatabase
 import com.ngrob.android.bluemoon.core.model.PillRecipe
+import com.ngrob.android.bluemoon.core.model.ReminderSettings
+import com.ngrob.android.bluemoon.core.reminder.BluemoonReminderNotificationScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.raphaelebner.roomdatabasebackup.core.RoomBackup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,6 +30,7 @@ import kotlin.time.Duration.Companion.seconds
 data class UserEditableSettings(
     val shouldTrackBirthControl: Boolean = false,
     val pillRecipe: PillRecipe,
+    val reminderSettings: ReminderSettings,
 )
 
 @HiltViewModel
@@ -35,14 +39,16 @@ class SettingsViewModel @Inject constructor(
     private val bleedingRepository: BleedingRepository,
     private val sexRepository: SexRepository,
     private val pillRepository: PillRepository,
-    private val userDataRepository: UserDataRepository
+    private val userDataRepository: UserDataRepository,
+    private val bluemoonReminderNotificationScheduler: BluemoonReminderNotificationScheduler
 ) : ViewModel() {
 
 
     val uiState = userDataRepository.userData.map {
         UserEditableSettings(
             shouldTrackBirthControl = it.trackBirthControl,
-            pillRecipe = it.pillRecipe
+            pillRecipe = it.pillRecipe,
+            reminderSettings = it.reminderSettings
         )
 
     }.stateIn(
@@ -99,12 +105,28 @@ class SettingsViewModel @Inject constructor(
     fun setTrackBirthControl(shouldTrackBirthControl: Boolean) {
         viewModelScope.launch {
             userDataRepository.setTrackBirthControl(shouldTrackBirthControl)
+            userDataRepository.userData.collectLatest { userData ->
+                bleedingRepository.getAllBleedingDates().collectLatest { bleedings ->
+                    bluemoonReminderNotificationScheduler.scheduleAll(userData, bleedings)
+                }
+            }
         }
     }
 
     fun setPillRecipe(pillRecipe: PillRecipe) {
         viewModelScope.launch {
             userDataRepository.setPillRecipe(pillRecipe)
+        }
+    }
+
+    fun setReminderSettings(reminderSettings: ReminderSettings) {
+        viewModelScope.launch {
+            userDataRepository.setReminderSettings(reminderSettings)
+            userDataRepository.userData.collectLatest { userData ->
+                bleedingRepository.getAllBleedingDates().collectLatest { bleedings ->
+                    bluemoonReminderNotificationScheduler.scheduleAll(userData, bleedings)
+                }
+            }
         }
     }
 }

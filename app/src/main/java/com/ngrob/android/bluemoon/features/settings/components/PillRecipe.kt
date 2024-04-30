@@ -120,7 +120,7 @@ fun PillRecipe(
                 modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
                 text = "Number of Pills\nin pack",
                 fontWeight = FontWeight.W500,
-                fontSize = 14.sp,
+                fontSize = 12.sp,
                 color = Gray900
             )
             ExposedDropdownMenuBox(
@@ -179,26 +179,6 @@ fun PillRecipe(
                 }
             }
 
-//            OutlinedTextField(
-//                textStyle = TextStyle(color = Gray900, fontSize = 12.sp, textAlign = TextAlign.Center),
-//                modifier = Modifier
-//                    .padding(horizontal = 20.dp, vertical = 0.dp)
-//                    .width(120.dp)
-//                    .height(50.dp),
-//                value = "$numberOfPills",
-//                onValueChange = {
-//                    try {
-//                        val numOfPills = it.toInt()
-//                        onRecipeChange(PillRecipe(numberOfPills= numOfPills, firstIntake=firstIntake))
-//                    }catch (e: Exception){
-//                        onRecipeChange(PillRecipe(numberOfPills= 24, firstIntake=firstIntake))
-//
-//                    }
-//
-//
-//                },
-//                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
-//            )
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -209,7 +189,7 @@ fun PillRecipe(
                 modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
                 text = "Date of first\nintake",
                 fontWeight = FontWeight.W500,
-                fontSize = 14.sp,
+                fontSize = 12.sp,
                 color = Gray900
             )
 

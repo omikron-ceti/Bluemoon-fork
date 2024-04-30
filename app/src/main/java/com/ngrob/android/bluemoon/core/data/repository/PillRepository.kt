@@ -9,6 +9,5 @@ interface PillRepository {
 
     fun takePill(date: LocalDate, isSubstitute: Boolean = false)
     fun deletePillById(id: Int)
-
     fun deleteAllPills()
 }

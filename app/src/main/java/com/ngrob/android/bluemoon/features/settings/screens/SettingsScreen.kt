@@ -46,6 +46,7 @@ import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
 import com.ngrob.android.bluemoon.features.settings.components.PillSection
 import de.raphaelebner.roomdatabasebackup.core.RoomBackup
+import com.ngrob.android.bluemoon.features.settings.components.RemindersParagraph
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
@@ -101,6 +102,18 @@ fun SettingsScreen(
                             onShouldTrackBirthControlChanged = { viewModel.setTrackBirthControl(it) },
                             recipe = uiState!!.pillRecipe,
                             onRecipeChange = { viewModel.setPillRecipe(it) },
+                        )
+                        Spacer(
+                            modifier
+                                .padding(20.dp)
+                                .height(1.dp)
+                                .border(2.dp, Color.Gray)
+                                .fillMaxWidth()
+                        )
+                        RemindersParagraph(
+                            uiState!!.shouldTrackBirthControl,
+                            onReminderSettingsChanged = { viewModel.setReminderSettings(it) },
+                            reminderSettings = uiState!!.reminderSettings
                         )
                     }
                     Spacer(
@@ -223,7 +236,6 @@ fun SettingsScreen(
                             .border(2.dp, Color.Gray)
                             .fillMaxWidth()
                     )
-
                     Column {
                         Text(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
@@ -297,6 +309,5 @@ fun SettingsScreen(
         }
     }
 }
-
 
 

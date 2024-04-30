@@ -47,7 +47,7 @@ fun PillSection(
                     modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
                     text = "Enable tracking of \nbirth control pill",
                     fontWeight = FontWeight.W500,
-                    fontSize = 14.sp,
+                    fontSize = 12.sp,
                     color = Gray900
                 )
                 Switch(

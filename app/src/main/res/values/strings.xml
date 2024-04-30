@@ -8,4 +8,6 @@
     <string name="sex_emoji">💕</string>
     <string name="smiley_emoji">😀</string>
     <string name="pill_emoji">💊</string>
+    <string name="core_notifications_reminder_notification_channel_name">Periods reminders</string>
+    <string name="core_notifications_reminder_notification_channel_description">Reminders concerning your period and medication</string>
 </resources>

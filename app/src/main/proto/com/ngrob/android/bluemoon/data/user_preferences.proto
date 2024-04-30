@@ -1,6 +1,7 @@
 syntax = "proto3";
 
 import "com/ngrob/android/bluemoon/data/pill_recipe.proto";
+import "com/ngrob/android/bluemoon/data/reminder_settings.proto";
 
 option java_package = "com.ngrob.android.bluemoon.core.datastore";
 option java_multiple_files = true;
@@ -9,6 +10,6 @@ message UserPreferences {
     bool shouldHideOnboarding = 1;
     bool trackBirthControl = 2;
     optional PillRecipeProto pill_recipe = 3;
-
-    // NEXT AVAILABLE ID: 4
+    ReminderSettingsProto reminder_settings = 4;
+    // NEXT AVAILABLE ID: 5
 }

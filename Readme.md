@@ -9,7 +9,7 @@ Bluemoon is an open source menstruation tracker with privacy features out of the
 
 ## Installation
 
-One can find a current version of the app either on F-droid or on Google Play
+You can find a current version of the app either on F-Droid or on Google Play
 
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
 alt="Get it on F-Droid"
@@ -18,7 +18,7 @@ height="80">](https://f-droid.org/packages/ch.nilsgrob.android.bluemoon/)
 alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=ch.nilsgrob.android.bluemoon&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1)
 
 ## Support
-If you encountered any problems with the app please let us know so we can improve the application further. You can open a issue here on gitlab.
+If you encountered any problems with the app please let us know so we can improve the application further. You can open an issue here on GitLab.
 
 ## Roadmap
 Some of the features planned in the future are listed below:
@@ -28,10 +28,10 @@ Some of the features planned in the future are listed below:
 - [ ] Import from commercial apps
 - [ ] Reminders for tracking period
 - [ ] Statistics overview for cycles
-- [ ] Fertility tracking possibility with the NFP rule.
+- [ ] Fertility tracking possibility with the NFP rule
 
 ## Contributing
-Any contributions are welcome. See the issue page for tasks which could be done. You can open an merge request at any time.
+Any contributions are welcome. See the issue page for tasks which could be done. You can open a merge request at any time.
 
 ## Authors and acknowledgment
 The app was initially created and bootstrapped by Nils Grob.
@@ -40,5 +40,5 @@ The app was initially created and bootstrapped by Nils Grob.
 The project is licenced under the GNU GPLv3 license.
 
 ## Project status
-The project hit it's first release on december 2023.
+The project hit its first release in December 2023.
 

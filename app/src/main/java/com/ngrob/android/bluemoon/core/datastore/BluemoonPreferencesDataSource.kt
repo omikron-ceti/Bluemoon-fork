@@ -7,6 +7,7 @@ import com.ngrob.android.bluemoon.core.model.ReminderSettings
 import com.ngrob.android.bluemoon.core.model.UserData
 import kotlinx.coroutines.flow.map
 import java.io.IOException
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -14,6 +15,7 @@ import javax.inject.Inject
 
 class BluemoonPreferencesDataSource @Inject constructor(
     private val userPreferences: DataStore<UserPreferences>,
+    private val clock: Clock
 ) {
 
     val userData = userPreferences.data.map {
@@ -24,13 +26,15 @@ class BluemoonPreferencesDataSource @Inject constructor(
                     it.pillRecipe.pillFirstIntake, DateTimeFormatter.ISO_LOCAL_DATE
                 )
             ) else PillRecipe(
-                numberOfPills = 24, firstIntake = LocalDate.now()
+                numberOfPills = 24, firstIntake = LocalDate.now(clock)
             ),
             reminderSettings = ReminderSettings(
                 it.reminderSettings.remindForUpcomingPeriod,
                 it.reminderSettings.remindForTrackingSymptomsDaily,
                 it.reminderSettings.remindForTakingPill,
-                if (it.reminderSettings.hasPillReminderTime()) LocalTime.parse(it.reminderSettings.pillReminderTime) else LocalTime.now()
+                if (it.reminderSettings.hasPillReminderTime()) LocalTime.parse(it.reminderSettings.pillReminderTime) else LocalTime.now(
+                    clock
+                )
             )
         )
 

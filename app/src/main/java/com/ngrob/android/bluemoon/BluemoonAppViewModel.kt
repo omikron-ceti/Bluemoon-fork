@@ -1,27 +1,23 @@
 package com.ngrob.android.bluemoon
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
-import com.ngrob.android.bluemoon.core.notifications.NotificationType
-import com.ngrob.android.bluemoon.core.reminder.ReminderItem
-import com.ngrob.android.bluemoon.core.reminder.ReminderNotificationScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.time.Clock
 import java.time.LocalDate
-import java.time.LocalDateTime
 import javax.inject.Inject
 
 data class MainActivityUiState(
-    val selectedDay: LocalDate = LocalDate.now(),
+    val selectedDay: LocalDate,
 )
 
 @HiltViewModel
 class BluemoonAppViewModel @Inject constructor(
-    private val reminderNotificationScheduler: ReminderNotificationScheduler
+    clock: Clock
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(MainActivityUiState())
+    private val _uiState = MutableStateFlow(MainActivityUiState(LocalDate.now(clock)))
     val uiState = _uiState.asStateFlow()
 
     fun selectDay(newDay: LocalDate) {
@@ -30,9 +26,5 @@ class BluemoonAppViewModel @Inject constructor(
                 selectedDay = newDay,
             )
         }
-    }
-
-    fun triggerNotification(){
-        reminderNotificationScheduler.schedule(ReminderItem(LocalDateTime.now().plusSeconds(10), notificationType = NotificationType.PILL_REMINDER))
     }
 }

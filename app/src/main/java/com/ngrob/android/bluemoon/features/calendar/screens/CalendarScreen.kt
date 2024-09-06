@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
@@ -103,7 +104,7 @@ fun CalendarScreen(
             true
         },
         initialSelectionMode = SelectionMode.Single,
-        initialSelection = listOf(uiState.selectedDay),
+        initialSelection = if (uiState.selectedDay != null) listOf(uiState.selectedDay!!) else emptyList(),
         monthState = monthState
     )
 
@@ -120,7 +121,7 @@ fun CalendarScreen(
                 true
             },
             initialSelectionMode = SelectionMode.Single,
-            initialSelection = listOf(uiState.selectedDay),
+            initialSelection = if (uiState.selectedDay != null) listOf(uiState.selectedDay!!) else emptyList(),
             weekState = weekState,
             selectionState = calendarState.selectionState,
 
@@ -159,9 +160,9 @@ fun CalendarScreen(
         snapshotFlow { weekState.currentWeek.yearMonth }.onEach { viewModel.onMonthChanged(it) }
             .launchIn(this)
     }
-    val bleedingDays = uiState.bleedingDays.collectAsState(initial = listOf())
-    val dayEntries = uiState.dayEntries.collectAsState(initial = listOf())
-    val dateFormatted = uiState.selectedDay.format(
+    val bleedingDays = uiState.bleedingDays
+    val dayEntries = uiState.dayEntries
+    val dateFormatted = uiState.selectedDay?.format(
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     )
     Scaffold(floatingActionButtonPosition = FabPosition.End, floatingActionButton = {
@@ -200,13 +201,16 @@ fun CalendarScreen(
 
                 if (monthCalendarVisible) {
                     Calendar(
-                        modifier, calendarState = calendarState, bleedingDays = bleedingDays.value, predictedBleedingDays = uiState.bleedingDaysPredicted
+                        modifier.testTag("MonthCalendar"),
+                        calendarState = calendarState,
+                        bleedingDays = bleedingDays,
+                        predictedBleedingDays = uiState.bleedingDaysPredicted
                     )
                 } else {
                     WeekCalendar(
                         modifier,
                         calendarState = weekCalendarState,
-                        bleedingDays = bleedingDays.value,
+                        bleedingDays = bleedingDays,
                         predictedBleedingDays = uiState.bleedingDaysPredicted
                     )
                 }
@@ -222,12 +226,12 @@ fun CalendarScreen(
                 Column {
                     Text(
                         modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                        text = dateFormatted,
+                        text = dateFormatted ?: "No day selected",
                         fontWeight = FontWeight.W500,
                         fontSize = 18.sp,
                         color = Gray900
                     )
-                    EntriesList(items = dayEntries.value, onDismissed = {
+                    EntriesList(items = dayEntries, onDismissed = {
                         viewModel.onDismissed(it)
                     })
                 }

@@ -5,6 +5,7 @@ import com.ngrob.android.bluemoon.core.model.UserData
 import com.ngrob.android.bluemoon.core.notifications.NotificationType
 import com.ngrob.android.bluemoon.core.util.getDateToSchedulePillInFuture
 import com.ngrob.android.bluemoon.core.util.getDateToSchedulePillReminder
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -14,6 +15,7 @@ import javax.inject.Singleton
 @Singleton
 class BluemoonReminderNotificationScheduler @Inject constructor(
     private val reminderScheduler: ReminderScheduler,
+    private val clock: Clock
 ) : BluemoonReminderScheduler {
 
     override fun scheduleUpcomingPeriodReminder(userData: UserData, bleedings: List<LocalDate>) {
@@ -22,7 +24,7 @@ class BluemoonReminderNotificationScheduler @Inject constructor(
         if (!userData.reminderSettings.remindForUpcomingPeriod) return
         val nextPeriod = MenstruationCycleTracker(bleedings).predictStartDateOfUpcomingPeriod()
             ?: return
-        val reminderTime = LocalDateTime.of(nextPeriod, LocalTime.of(9, 0))
+        val reminderTime = LocalDateTime.of(nextPeriod.minusDays(2L), LocalTime.of(9, 0))
         reminderScheduler.schedule(
             reminderItem = ReminderItem(
                 reminderTime,
@@ -39,7 +41,11 @@ class BluemoonReminderNotificationScheduler @Inject constructor(
         val pillRecipe = userData.pillRecipe
         val scheduledTime = userData.reminderSettings.pillReminderTime
         val dateTime =
-            getDateToSchedulePillReminder(pillRecipe, scheduledTime = scheduledTime)
+            getDateToSchedulePillReminder(
+                pillRecipe,
+                currentDate = LocalDate.now(clock),
+                scheduledTime = scheduledTime
+            )
         reminderScheduler.schedule(
             ReminderItem(
                 dateTime,
@@ -51,7 +57,7 @@ class BluemoonReminderNotificationScheduler @Inject constructor(
     private fun scheduleDailyReminder(userData: UserData) {
         reminderScheduler.cancel(NotificationType.DAILY_REMINDER)
         if (!userData.reminderSettings.remindForTrackingSymptomsDaily) return
-        val dateTime = LocalDateTime.of(LocalDate.now(), LocalTime.of(18, 0))
+        val dateTime = LocalDateTime.of(LocalDate.now(clock), LocalTime.of(18, 0))
         reminderScheduler.schedule(ReminderItem(dateTime, NotificationType.DAILY_REMINDER))
 
     }
@@ -75,7 +81,11 @@ class BluemoonReminderNotificationScheduler @Inject constructor(
         if (!userData.trackBirthControl) return
         val pillRecipe = userData.pillRecipe
         val scheduledTime = userData.reminderSettings.pillReminderTime
-        val dateTime = getDateToSchedulePillInFuture(pillRecipe, scheduledTime = scheduledTime)
+        val dateTime = getDateToSchedulePillInFuture(
+            pillRecipe,
+            currentDate = LocalDate.now(clock),
+            scheduledTime = scheduledTime
+        )
         reminderScheduler.schedule(ReminderItem(dateTime, NotificationType.PILL_REMINDER))
     }
 
@@ -84,12 +94,11 @@ class BluemoonReminderNotificationScheduler @Inject constructor(
         reminderScheduler.schedule(
             ReminderItem(
                 LocalDateTime.of(
-                    LocalDate.now().plusDays(1),
+                    LocalDate.now(clock).plusDays(1),
                     LocalTime.of(18, 0)
                 ),
                 NotificationType.DAILY_REMINDER
             )
         )
     }
-
 }

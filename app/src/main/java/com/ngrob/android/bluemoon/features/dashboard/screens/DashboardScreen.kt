@@ -50,7 +50,6 @@ import com.ngrob.android.bluemoon.features.dashboard.components.PhaseBarData
 import com.ngrob.android.bluemoon.features.dashboard.components.PillActionCard
 import com.ngrob.android.bluemoon.features.dashboard.components.WeekCalendar
 import io.github.boguszpawlowski.composecalendar.rememberWeekCalendarState
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
@@ -63,13 +62,13 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val bleedingDays = uiState.bleedingDays.collectAsState(initial = listOf())
+    val bleedingDays = uiState.bleedingDays
     var cycleDayNumber = 0
     var currentPeriodLength = 0
     val recentCycle = uiState.cycleTracker.getRecentCycle()
     if (recentCycle != null) {
         cycleDayNumber =
-            (ChronoUnit.DAYS.between(recentCycle.startDate, LocalDate.now()) + 1).toInt()
+            (ChronoUnit.DAYS.between(recentCycle.startDate, uiState.currentDate) + 1).toInt()
         currentPeriodLength =
             (ChronoUnit.DAYS.between(recentCycle.startDate, recentCycle.endDate) + 1).toInt()
     }
@@ -87,7 +86,7 @@ fun DashboardScreen(
     Scaffold {
         Column(Modifier.background(color = Gray900)) {
             GreetingHeader(name = "", modifier = Modifier.padding(10.dp, 5.dp, 15.dp, 0.dp))
-            WeekCalendar(calendarState = calendarState, bleedingDays = bleedingDays.value)
+            WeekCalendar(calendarState = calendarState, bleedingDays = bleedingDays)
             Column(
                 Modifier.scrollable(orientation = Orientation.Vertical,
                     // Scrollable state: describes how to consume
@@ -126,7 +125,6 @@ fun DashboardScreen(
                     onClick = {
                         if (uiState.mainButtonState != MainButtonState.PERIOD_STARTED) {
                             nav.navigate("edit_period")
-                            viewModel.endPeriod()
                             return@Button
                         }
                         viewModel.startPeriod()
@@ -154,7 +152,7 @@ fun DashboardScreen(
                     Column {
                         Text(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                            text = LocalDate.now()
+                            text = uiState.currentDate
                                 .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
                             fontWeight = FontWeight.W500,
                             fontSize = 18.sp,
@@ -205,7 +203,8 @@ fun DashboardScreen(
                                     todayCount = uiState.pillState!!.todayCount,
                                     totalPillNumber = uiState.pillState!!.pillRecipe.numberOfPills,
                                     isIntakePaused = uiState.pillState!!.isIntakePaused,
-                                    pillTaken = uiState.pillState!!.pillTaken
+                                    pillTaken = uiState.pillState!!.pillTaken,
+                                    currentDate = uiState.currentDate
                                 )
                             }
                         }

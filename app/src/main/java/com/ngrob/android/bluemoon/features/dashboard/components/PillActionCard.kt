@@ -39,6 +39,7 @@ fun PillActionCard(
     totalPillNumber: Int,
     pillTaken: Boolean,
     isIntakePaused: Boolean,
+    currentDate: LocalDate
 ) {
     Card(
         Modifier
@@ -80,7 +81,7 @@ fun PillActionCard(
                     } else {
                         Text(
                             text = "Today you have to pause the intake of the pill. You have to take the pill again on ${
-                                LocalDate.now().plusDays((28 - totalPillNumber) - todayCount - 1L)
+                                currentDate.plusDays((28 - totalPillNumber) - todayCount - 1L)
                                     .format(
                                         DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
                                     )
@@ -123,7 +124,8 @@ fun PillActionCardPreview() {
             pillTaken = true,
             todayCount = 12,
             totalPillNumber = 21,
-            isIntakePaused = false
+            isIntakePaused = false,
+            currentDate = LocalDate.now()
         )
     }
 }

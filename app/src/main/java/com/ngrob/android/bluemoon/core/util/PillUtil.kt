@@ -8,7 +8,7 @@ import java.time.temporal.ChronoUnit
 
 fun getDateToSchedulePillReminder(
     pillRecipe: PillRecipe,
-    currentDate: LocalDate = LocalDate.now(),
+    currentDate: LocalDate,
     scheduledTime: LocalTime
 ): LocalDateTime {
     val todayCount = (ChronoUnit.DAYS.between(pillRecipe.firstIntake, currentDate)
@@ -28,7 +28,7 @@ fun getDateToSchedulePillReminder(
 
 fun getDateToSchedulePillInFuture(
     pillRecipe: PillRecipe,
-    currentDate: LocalDate = LocalDate.now(),
+    currentDate: LocalDate,
     scheduledTime: LocalTime
 ): LocalDateTime {
     val todayCount = (ChronoUnit.DAYS.between(pillRecipe.firstIntake, currentDate)

@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,7 +30,6 @@ import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
 import com.ngrob.android.bluemoon.features.edit_period.components.EditCalendar
 import io.github.boguszpawlowski.composecalendar.rememberCalendarState
-import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
@@ -42,7 +42,7 @@ fun EditPeriodScreen(
 ) {
 
     val uiState by viewModel.uiState.collectAsState()
-    val bleedingDays = uiState.bleedingDays.collectAsState(initial = listOf())
+    val bleedingDays = uiState.bleedingDays
     val currentCycle = uiState.cycleTracker.getRecentCycle()
 
     val calendarListState = rememberLazyListState(initialFirstVisibleItemIndex = 1)
@@ -74,13 +74,14 @@ fun EditPeriodScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(0.6f)
+                    .testTag("editScreenLazyColumn")
             ) {
                 item {
                     EditCalendar(
                         calendarState = rememberCalendarState(
-                            initialMonth = YearMonth.now().minusMonths(1)
+                            initialMonth = uiState.currentMonth.minusMonths(1)
                         ),
-                        bleedingDays = bleedingDays.value,
+                        bleedingDays = bleedingDays,
                         cycleTracker = uiState.cycleTracker,
                         onDayClicked = { viewModel.onBleedingDayClicked(it) }
                     )
@@ -89,9 +90,9 @@ fun EditPeriodScreen(
 
                     EditCalendar(
                         calendarState = rememberCalendarState(
-                            initialMonth = YearMonth.now()
+                            initialMonth = uiState.currentMonth
                         ),
-                        bleedingDays = bleedingDays.value,
+                        bleedingDays = bleedingDays,
                         cycleTracker = uiState.cycleTracker,
                         onDayClicked = { viewModel.onBleedingDayClicked(it) }
                     )
@@ -99,9 +100,9 @@ fun EditPeriodScreen(
                 item {
                     EditCalendar(
                         calendarState = rememberCalendarState(
-                            initialMonth = YearMonth.now().plusMonths(1)
+                            initialMonth = uiState.currentMonth.plusMonths(1)
                         ),
-                        bleedingDays = bleedingDays.value,
+                        bleedingDays = bleedingDays,
                         cycleTracker = uiState.cycleTracker,
                         onDayClicked = { viewModel.onBleedingDayClicked(it) }
                     )
@@ -175,7 +176,7 @@ fun EditPeriodScreen(
                                 text = "Length",
                                 fontWeight = FontWeight.W500,
                                 fontSize = 14.sp,
-                                color = Gray900
+                                color = Gray900,
                             )
                             Text(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),

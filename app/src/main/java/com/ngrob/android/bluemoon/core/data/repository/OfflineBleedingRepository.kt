@@ -1,14 +1,16 @@
 package com.ngrob.android.bluemoon.core.data.repository
 
-import android.util.Log
 import com.ngrob.android.bluemoon.core.database.dao.BleedingDao
 import com.ngrob.android.bluemoon.core.database.model.Bleeding
 import com.ngrob.android.bluemoon.core.database.model.BleedingStrength
 import com.ngrob.android.bluemoon.core.reminder.BluemoonReminderScheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
@@ -19,7 +21,8 @@ import javax.inject.Inject
 class OfflineBleedingRepository @Inject constructor(
     private val bleedingDao: BleedingDao,
     private val userDataRepository: UserDataRepository,
-    private val bluemoonReminderScheduler: BluemoonReminderScheduler
+    private val bluemoonReminderScheduler: BluemoonReminderScheduler,
+    private val clock: Clock,
 ) : BleedingRepository {
 
     override fun getAllBleedingsOfMonth(month: YearMonth): Flow<List<LocalDate>> {
@@ -30,7 +33,7 @@ class OfflineBleedingRepository @Inject constructor(
             endDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
         )
         return bleedingFlow.map { dateStrings ->
-            val bleedingDays: MutableList<LocalDate> = mutableListOf();
+            val bleedingDays: MutableList<LocalDate> = mutableListOf()
             dateStrings.forEach { value ->
                 bleedingDays.add(LocalDate.parse(value, DateTimeFormatter.ISO_LOCAL_DATE))
             }
@@ -39,14 +42,21 @@ class OfflineBleedingRepository @Inject constructor(
     }
 
     override fun getAllBleedingDates(): Flow<List<LocalDate>> {
-        val bleedingFlow = bleedingDao.getAllBleedingDates()
-        return bleedingFlow.map { dateStrings ->
-            val bleedingDays: MutableList<LocalDate> = mutableListOf();
+        val bleedingFlow = bleedingDao.getAllBleedingDates().map { dateStrings ->
+            val bleedingDays: MutableList<LocalDate> = mutableListOf()
             dateStrings.forEach { value ->
                 bleedingDays.add(LocalDate.parse(value, DateTimeFormatter.ISO_LOCAL_DATE))
             }
             bleedingDays.toList()
         }
+        val userDataFlow = userDataRepository.userData
+
+        return combine(bleedingFlow, userDataFlow) { bleedings, userData ->
+            bluemoonReminderScheduler.scheduleUpcomingPeriodReminder(userData, bleedings)
+            bleedings
+        }.flowOn(Dispatchers.IO)
+
+
     }
 
     override fun getBleedingEntryOfDay(day: LocalDate): Flow<Bleeding?> {
@@ -58,35 +68,32 @@ class OfflineBleedingRepository @Inject constructor(
             id = null,
             strength = strength,
             date = date.format(DateTimeFormatter.ISO_LOCAL_DATE),
-            loggedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+            loggedAt = LocalDateTime.now(clock).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
         )
         bleedingDao.insertBleedings(bleedingEntity)
-        rescheduleUpcomingPeriodReminder()
     }
 
     override suspend fun updateBleeding(strength: BleedingStrength, date: LocalDate) {
-        var bleedingEntity =
+        val bleedingEntity =
             bleedingDao.getBleedingOfDay(date.format(DateTimeFormatter.ISO_LOCAL_DATE))
                 .firstOrNull()
 
-        Log.d("OfflineBleedingRepository", "bleedingEntity: $bleedingEntity")
         if (bleedingEntity == null) {
             bleedingDao.upsertBleedings(
                 Bleeding(
                     id = null,
                     strength = strength,
                     date = date.format(DateTimeFormatter.ISO_LOCAL_DATE),
-                    loggedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                    loggedAt = LocalDateTime.now(clock)
+                        .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
                 )
             )
-            Log.d("OfflineBleedingRepository", "new bleeing added")
             return
         }
-        Log.d("OfflineBleedingRepository", "updated Bleeding")
         bleedingEntity.strength = strength
-        bleedingEntity.loggedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+        bleedingEntity.loggedAt =
+            LocalDateTime.now(clock).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
         bleedingDao.upsertBleedings(bleedingEntity)
-        rescheduleUpcomingPeriodReminder()
     }
 
     override suspend fun addBleedings(dates: List<LocalDate>) {
@@ -95,12 +102,11 @@ class OfflineBleedingRepository @Inject constructor(
                 id = null,
                 strength = null,
                 date = date.format(DateTimeFormatter.ISO_LOCAL_DATE),
-                loggedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                loggedAt = LocalDateTime.now(clock).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
             )
             bleedingEntity
         }
         bleedingDao.insertBleedings(*entities.toTypedArray())
-        rescheduleUpcomingPeriodReminder()
     }
 
     override suspend fun deleteBleedings(dates: List<LocalDate>) {
@@ -108,24 +114,14 @@ class OfflineBleedingRepository @Inject constructor(
             date.format(DateTimeFormatter.ISO_LOCAL_DATE)
         }
         bleedingDao.deleteBleedingDates(datesToDeleteIso)
-        rescheduleUpcomingPeriodReminder()
     }
 
     override suspend fun deleteBleedingById(id: Int) {
         bleedingDao.deleteBleedingById(id)
-        rescheduleUpcomingPeriodReminder()
     }
 
     override suspend fun deleteAllBleeding() {
         bleedingDao.deleteAllBleeding()
-        rescheduleUpcomingPeriodReminder()
     }
 
-    private suspend fun rescheduleUpcomingPeriodReminder() {
-        userDataRepository.userData.collectLatest { userData ->
-            getAllBleedingDates().collectLatest { bleedings ->
-                bluemoonReminderScheduler.scheduleUpcomingPeriodReminder(userData, bleedings)
-            }
-        }
-    }
 }

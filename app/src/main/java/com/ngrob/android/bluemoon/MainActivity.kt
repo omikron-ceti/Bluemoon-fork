@@ -15,9 +15,6 @@ import androidx.compose.material.BottomNavigationItem
 import androidx.compose.material.Icon
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
-import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -26,20 +23,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -67,15 +59,13 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var roomBackup: RoomBackup
 
-    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         roomBackup = RoomBackup(this@MainActivity)
         requestedOrientation = (ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
         setContent {
-            val windowSizeClass = calculateWindowSizeClass(this)
             BluemoonTheme {
-                BluemoonApp(roomBackup, windowSizeClass)
+                BluemoonApp(roomBackup)
             }
         }
     }
@@ -86,14 +76,12 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BluemoonApp(
     roomBackup: RoomBackup,
-    windowSizeClass: WindowSizeClass,
     viewModel: BluemoonAppViewModel = hiltViewModel()
 ) {
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         val notificationPermissionState =
             rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
-
 
         LaunchedEffect(notificationPermissionState) {
             val permissionResult = notificationPermissionState.status
@@ -224,13 +212,11 @@ fun BluemoonApp(
 }
 
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview(showBackground = true)
 @Composable
 fun DefaultPreview() {
     BluemoonTheme {
         BluemoonApp(
-            windowSizeClass = WindowSizeClass.calculateFromSize(size = DpSize.Unspecified),
             roomBackup = RoomBackup(
                 LocalContext.current
             )

@@ -1,31 +1,31 @@
 package com.ngrob.android.bluemoon.features.calendar.screens
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ngrob.android.bluemoon.MenstruationCycleTracker
 import com.ngrob.android.bluemoon.core.data.repository.BleedingRepository
 import com.ngrob.android.bluemoon.core.data.repository.PillRepository
 import com.ngrob.android.bluemoon.core.data.repository.SexRepository
-import com.ngrob.android.bluemoon.core.domain.GetAllBleedingDaysOfMonthUseCase
 import com.ngrob.android.bluemoon.features.calendar.components.CardEntryItem
 import com.ngrob.android.bluemoon.features.calendar.components.TrackingTypes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 data class TrackedItem(
     val id: Int,
@@ -35,122 +35,120 @@ data class TrackedItem(
 )
 
 data class CalendarUiState(
-    val selectedDay: LocalDate = LocalDate.now(),
-    val currentMonth: YearMonth = YearMonth.now(),
-    val bleedingDays: Flow<List<LocalDate>> = emptyFlow(),
-    val dayEntries: Flow<List<TrackedItem>> = emptyFlow(),
+    val selectedDay: LocalDate? = null,
+    val bleedingDays: List<LocalDate> = emptyList(),
+    val dayEntries: List<TrackedItem> = emptyList(),
     val bleedingDaysPredicted: List<LocalDate> = emptyList(),
-    val fabVisible: Boolean = true
+    val fabVisible: Boolean = false
 )
 
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
-    private val getAllBleedingDaysOfMonth: GetAllBleedingDaysOfMonthUseCase,
+    private val savedStateHandle: SavedStateHandle,
     private val sexRepository: SexRepository,
     private val bleedingRepository: BleedingRepository,
-    private val pillRepository: PillRepository
+    private val pillRepository: PillRepository,
+    private val clock: Clock
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(CalendarUiState())
-    val uiState = _uiState.asStateFlow()
-    private var fetchBleeding: Job? = null
-    private var fetchEntries: Job? = null
+
     private var menstruationCycleTracker: MenstruationCycleTracker = MenstruationCycleTracker()
 
-    init {
-        selectDay(LocalDate.now())
-        viewModelScope.launch {
-            val bleedingDays = withContext(Dispatchers.IO) {
-                bleedingRepository.getAllBleedingDates()
-            }
-            bleedingDays.collect { bleedingDates ->
-                menstruationCycleTracker = MenstruationCycleTracker(bleedingDates)
-                val newPredictedBleeding =
-                    menstruationCycleTracker.predictPeriodDaysOfMonth(YearMonth.now())
-                _uiState.update { currentState ->
-                    currentState.copy(bleedingDaysPredicted = newPredictedBleeding)
-                }
+    private var selectedDay = savedStateHandle.getStateFlow(
+        key = CALENDAR_SELECTED_DAY,
+        initialValue = LocalDate.now(clock)
+    )
+    private var currentMonth = savedStateHandle.getStateFlow(
+        key = CALENDAR_CURRENT_MONTH,
+        initialValue = YearMonth.now(clock)
+    )
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<CalendarUiState> =
+        combine(selectedDay, currentMonth) { selectedDay, currentMonth ->
+            combineCalenderUiState(selectedDay, currentMonth)
+        }.flatMapLatest { it }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5.seconds.inWholeMilliseconds),
+            initialValue = CalendarUiState(),
+        )
+
+    init {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                bleedingRepository.getAllBleedingDates().collect { bleedingDates ->
+                    menstruationCycleTracker = MenstruationCycleTracker(bleedingDates)
+                }
             }
+
         }
     }
 
+
     fun selectDay(newDay: LocalDate) {
-        fetchEntries?.cancel()
-        fetchEntries = viewModelScope.launch {
-            val newFabVisible = newDay <= LocalDate.now()
-            val bleedingEntryOfDay = bleedingRepository.getBleedingEntryOfDay(newDay)
-            val sexEntries = sexRepository.getSexWithContraceptivesOfDate(newDay)
-            val pillEntry = pillRepository.getPillOfDay(newDay)
+        savedStateHandle[CALENDAR_SELECTED_DAY] = newDay
+    }
 
-            val pillItemFlow = pillEntry.map { pill ->
-                if (pill != null) {
-                    return@map listOf(
-                        TrackedItem(
-                            id = pill.id!!,
-                            loggedAt = LocalDateTime.parse(
-                                pill.loggedAt, DateTimeFormatter.ISO_DATE_TIME
-                            ) ?: LocalDateTime.now(),
-                            values = mapOf("type" to listOf("Birth control")),
-                            cardEntryItem = CardEntryItem.Medication
-                        )
-                    )
-                }
-                listOf()
-            }
-            val bleedingItemFlow = bleedingEntryOfDay.map { bleedingEntry ->
-                if (bleedingEntry != null) {
-                    val bleedingStrength =
-                        if (bleedingEntry.strength != null) bleedingEntry.strength.toString() else "Not logged"
-                    return@map listOf(
-                        TrackedItem(
-                            id = bleedingEntry.id!!,
-                            loggedAt = LocalDateTime.parse(
-                                bleedingEntry.loggedAt, DateTimeFormatter.ISO_DATE_TIME
-                            ) ?: LocalDateTime.now(), values = mapOf(
-                                "strength" to listOf(bleedingStrength)
-                            ), cardEntryItem = CardEntryItem.Bleeding
-                        )
-                    )
-                }
-                listOf()
-            }
-            val sexItemsFlow = sexEntries.map { entries ->
-                entries.map { entry ->
-                    TrackedItem(
-                        id = entry.sex.id!!,
-                        loggedAt = LocalDateTime.parse(
-                            entry.sex.loggedAt, DateTimeFormatter.ISO_DATE_TIME
-                        ) ?: LocalDateTime.now(),
-                        values = mapOf("type" to listOf(entry.sex.type.toString()),
-                            "contraceptives" to entry.contraceptives.map {
-                                it.contraceptive.toString()
-                            }),
-                        cardEntryItem = CardEntryItem.Sex
-                    )
-                }
-            }
+    private fun combineCalenderUiState(selectedDay: LocalDate, currentMonth: YearMonth) = combine(
+        bleedingRepository.getBleedingEntryOfDay(selectedDay),
+        bleedingRepository.getAllBleedingsOfMonth(currentMonth),
+        sexRepository.getSexWithContraceptivesOfDate(selectedDay),
+        pillRepository.getPillOfDay(selectedDay),
+    ) { bleedingOfDay, bleedingsOfMonth, sex, pill ->
 
-            val bleedingAndSex = bleedingItemFlow.combine(sexItemsFlow, transform = { f1, f2 ->
-                val listCombined = f1 + f2
-                listCombined.sortedBy { it.loggedAt }
-            })
+        val allEntries: MutableList<TrackedItem> = mutableListOf()
 
-            val dayEntries = bleedingAndSex.combine(pillItemFlow, transform = { f1, f2 ->
-                val listCombined = f1 + f2
-                listCombined.sortedBy { it.loggedAt }
-            })
-
-
-            _uiState.update { currentState ->
-                currentState.copy(
-                    selectedDay = newDay, dayEntries = dayEntries, fabVisible = newFabVisible
-                )
-            }
+        val sexEntries = sex.map { entry ->
+            TrackedItem(
+                id = entry.sex.id!!,
+                loggedAt = LocalDateTime.parse(
+                    entry.sex.loggedAt, DateTimeFormatter.ISO_DATE_TIME
+                ) ?: LocalDateTime.now(clock),
+                values = mapOf("type" to listOf(entry.sex.type.toString()),
+                    "contraceptives" to entry.contraceptives.map {
+                        it.contraceptive.toString()
+                    }),
+                cardEntryItem = CardEntryItem.Sex
+            )
         }
+        allEntries.addAll(sexEntries)
+
+        if (pill != null) {
+            val pillEntry = TrackedItem(
+                id = pill.id!!,
+                loggedAt = LocalDateTime.parse(
+                    pill.loggedAt, DateTimeFormatter.ISO_DATE_TIME
+                ) ?: LocalDateTime.now(clock),
+                values = mapOf("type" to listOf("Birth control")),
+                cardEntryItem = CardEntryItem.Medication
+            )
+            allEntries.add(pillEntry)
+        }
+
+        if (bleedingOfDay != null) {
+            val bleedingStrength =
+                if (bleedingOfDay.strength != null) bleedingOfDay.strength.toString() else "Not logged"
+            val bleedingEntry = TrackedItem(
+                id = bleedingOfDay.id!!,
+                loggedAt = LocalDateTime.parse(
+                    bleedingOfDay.loggedAt, DateTimeFormatter.ISO_DATE_TIME
+                ) ?: LocalDateTime.now(clock), values = mapOf(
+                    "strength" to listOf(bleedingStrength)
+                ), cardEntryItem = CardEntryItem.Bleeding
+            )
+            allEntries.add(bleedingEntry)
+        }
+        CalendarUiState(
+            selectedDay = selectedDay,
+            bleedingDaysPredicted = menstruationCycleTracker.predictPeriodDaysOfMonth(currentMonth),
+            bleedingDays = bleedingsOfMonth,
+            dayEntries = allEntries.sortedBy { it.loggedAt }.toList(),
+            fabVisible = selectedDay <= LocalDate.now(clock)
+        )
+
+
     }
 
     fun onDismissed(value: TrackedItem) {
-        print(value.id)
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 when (value.cardEntryItem.type) {
@@ -165,20 +163,10 @@ class CalendarViewModel @Inject constructor(
     }
 
     fun onMonthChanged(newMonth: YearMonth) {
-        fetchBleeding?.cancel()
-        fetchBleeding = viewModelScope.launch {
-            val newBleedingDays = withContext(Dispatchers.IO) {
-                getAllBleedingDaysOfMonth(newMonth)
-            }
-            val newPredictedBleedingDays =
-                menstruationCycleTracker.predictPeriodDaysOfMonth(newMonth)
-            _uiState.update { currentState ->
-                currentState.copy(
-                    currentMonth = newMonth,
-                    bleedingDays = newBleedingDays,
-                    bleedingDaysPredicted = newPredictedBleedingDays
-                )
-            }
-        }
+        savedStateHandle[CALENDAR_CURRENT_MONTH] = newMonth
     }
 }
+
+
+private const val CALENDAR_SELECTED_DAY = "calendarSelectedDay"
+private const val CALENDAR_CURRENT_MONTH = "calendarCurrentMonth"

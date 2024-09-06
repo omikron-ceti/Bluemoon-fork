@@ -2,7 +2,6 @@ package com.ngrob.android.bluemoon.core.reminder
 
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 import com.ngrob.android.bluemoon.core.data.repository.UserDataRepository
 import com.ngrob.android.bluemoon.core.notifications.NotificationType
 import com.ngrob.android.bluemoon.core.util.getDateToSchedulePillReminder
@@ -10,6 +9,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -25,11 +25,12 @@ internal class ReminderRebootReceiver : HiltBroadcastReceiver() {
     @Inject
     lateinit var reminderScheduler: ReminderScheduler
 
+    @Inject
+    lateinit var clock: Clock
 
     override fun onReceive(context: Context?, intent: Intent?) {
         super.onReceive(context, intent)
         if (intent?.action == "android.intent.action.BOOT_COMPLETED" || intent?.action == "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED") {
-            Log.d("ReminderRebootReceiver", "reboot detected")
             context.let {
                 CoroutineScope(Dispatchers.Default).launch {
                     rescheduleAllAlarms()
@@ -41,22 +42,24 @@ internal class ReminderRebootReceiver : HiltBroadcastReceiver() {
     private suspend fun rescheduleAllAlarms() {
         userDataRepository.userData.collect { userData ->
             if (userData.reminderSettings.remindForTrackingSymptomsDaily) {
-                val dateTime = LocalDateTime.of(LocalDate.now(), LocalTime.of(18, 0))
+                val dateTime = LocalDateTime.of(LocalDate.now(clock), LocalTime.of(18, 0))
                 reminderScheduler.schedule(ReminderItem(dateTime, NotificationType.DAILY_REMINDER))
             }
 
             if (userData.reminderSettings.remindForTakingPill) {
                 if (!userData.trackBirthControl) {
-                    return@collect;
+                    return@collect
                 }
                 val pillRecipe = userData.pillRecipe
                 val scheduledTime = userData.reminderSettings.pillReminderTime
                 val dateTime =
-                    getDateToSchedulePillReminder(pillRecipe, scheduledTime = scheduledTime)
+                    getDateToSchedulePillReminder(
+                        pillRecipe,
+                        currentDate = LocalDate.now(clock),
+                        scheduledTime = scheduledTime
+                    )
                 reminderScheduler.schedule(ReminderItem(dateTime, NotificationType.PILL_REMINDER))
             }
-
-
         }
     }
 }

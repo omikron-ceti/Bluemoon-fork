@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -121,11 +122,18 @@ fun Calendar(
 ) {
 
     SelectableCalendar(
-        Modifier.background(color = Gray900),
+        modifier.background(color = Gray900),
         dayContent = { dayState ->
             val isBleedingDay = dayState.date in bleedingDays
             val isPredictedBleedingDay = dayState.date in predictedBleedingDays
-            CustomDay(modifier = Modifier.align(Alignment.Center), state = dayState, isBleedingDay, isPredictedBleedingDay)
+            CustomDay(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .testTag("calendarDayPredictedBleeding$isPredictedBleedingDay"),
+                state = dayState,
+                isBleedingDay,
+                isPredictedBleedingDay
+            )
         },
         daysOfWeekHeader = { CustomWeekHeader(daysOfWeek = it) },
         showAdjacentMonths = false,

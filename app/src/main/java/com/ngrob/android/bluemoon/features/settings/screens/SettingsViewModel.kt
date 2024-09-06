@@ -35,7 +35,7 @@ data class UserEditableSettings(
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val blumoonDatabase: BluemoonDatabase,
+    private val bluemoonDatabase: BluemoonDatabase,
     private val bleedingRepository: BleedingRepository,
     private val sexRepository: SexRepository,
     private val pillRepository: PillRepository,
@@ -69,7 +69,7 @@ class SettingsViewModel @Inject constructor(
 
     fun backupData(roomBackup: RoomBackup) {
         roomBackup.backupLocation(RoomBackup.BACKUP_FILE_LOCATION_CUSTOM_DIALOG)
-            .database(blumoonDatabase).customBackupFileName(
+            .database(bluemoonDatabase).customBackupFileName(
                 "bluemoon-backup-${
                     LocalDateTime.now().format(
                         DateTimeFormatter.ISO_LOCAL_DATE_TIME
@@ -89,7 +89,7 @@ class SettingsViewModel @Inject constructor(
 
     fun restoreData(roomBackup: RoomBackup) {
         roomBackup.backupLocation(RoomBackup.BACKUP_FILE_LOCATION_CUSTOM_DIALOG)
-            .database(blumoonDatabase)
+            .database(bluemoonDatabase)
             .apply {
                 onCompleteListener { success, message, _ ->
                     Toast.makeText(

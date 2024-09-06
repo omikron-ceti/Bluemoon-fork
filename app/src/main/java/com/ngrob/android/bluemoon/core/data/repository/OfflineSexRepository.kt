@@ -7,13 +7,15 @@ import com.ngrob.android.bluemoon.core.database.model.Sex
 import com.ngrob.android.bluemoon.core.database.model.SexType
 import com.ngrob.android.bluemoon.core.database.model.SexWithContraceptives
 import kotlinx.coroutines.flow.Flow
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 class OfflineSexRepository @Inject constructor(
-    private val sexDao: SexDao
+    private val sexDao: SexDao,
+    private val clock: Clock
 ): SexRepository {
     override fun getSexWithContraceptivesOfDate(date: LocalDate): Flow<List<SexWithContraceptives>> {
         return sexDao.getSexWithContraceptivesOnDate(date.format(DateTimeFormatter.ISO_LOCAL_DATE))
@@ -24,7 +26,7 @@ class OfflineSexRepository @Inject constructor(
             id= null,
             type = type,
             date = date.format(DateTimeFormatter.ISO_LOCAL_DATE),
-            loggedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+            loggedAt = LocalDateTime.now(clock).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
         )
         val sexId =  sexDao.insertSex(sexEntity)
         contraceptives.forEach {

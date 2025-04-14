@@ -32,6 +32,7 @@ Some of the features planned in the future are listed below:
 
 ## Contributing
 Any contributions are welcome. See the issue page for tasks which could be done. You can open a merge request at any time.
+Help to translate on [Weblate](https://hosted.weblate.org/projects/bluemoon-android/).
 
 ## Authors and acknowledgment
 The app was initially created and bootstrapped by Nils Grob.

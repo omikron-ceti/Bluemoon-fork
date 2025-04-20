@@ -37,7 +37,6 @@ variables:
 before_script:
   - apt-get --quiet update --yes
   - apt-get --quiet install --yes wget tar unzip lib32stdc++6 lib32z1
-  - apt-get install -y git
   # Setup path as ANDROID_HOME for moving/exporting the downloaded sdk into it
   - export ANDROID_HOME="${PWD}/android-home"
   # Create a new directory at specified location
@@ -162,14 +161,18 @@ deployRelaseOnGitlab:
           echo 'Api repsonse code: $response' && exit 1
         fi"
 
-build-docs: # This job runs in the build stage, which runs first.
+build-docs:
   stage: build
+  before_script:
+    - apt-get update && apt-get install -y git
+    - git config --global user.email "bluemoon.ci@example.com"
+    - git config --global user.name "Bluemoon CI"
   script:
     - echo "update doc"
-    - git status
     - git checkout main
     - git pull
-    - git push git@gitlab.com:ngrob/bluemoon-android.wiki.git `git subtree split -P docs main`:main --force
+    - git remote add wiki "https://gitlab-ci-token:${REPO_ACCESS}@gitlab.com/ngrob/bluemoon-android.wiki.git"
+    - git push wiki `git subtree split -P docs main`:main --force
   only:
     changes:
       - docs/**/*

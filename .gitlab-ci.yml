@@ -161,3 +161,15 @@ deployRelaseOnGitlab:
       - "if [[ '$response' != 2* ]];  then
           echo 'Api repsonse code: $response' && exit 1
         fi"
+
+build-docs: # This job runs in the build stage, which runs first.
+  stage: build
+  script:
+    - echo "update doc"
+    - git status
+    - git checkout main
+    - git pull
+    - git push git@gitlab.com:ngrob/bluemoon-android.wiki.git `git subtree split -P docs main`:main --force
+  only:
+    changes:
+      - docs/**/*

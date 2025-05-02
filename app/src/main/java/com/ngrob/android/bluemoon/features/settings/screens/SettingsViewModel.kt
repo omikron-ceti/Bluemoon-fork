@@ -1,6 +1,9 @@
 package com.ngrob.android.bluemoon.features.settings.screens
 
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,6 +15,7 @@ import com.ngrob.android.bluemoon.core.data.repository.UserDataRepository
 import com.ngrob.android.bluemoon.core.database.BluemoonDatabase
 import com.ngrob.android.bluemoon.core.model.PillRecipe
 import com.ngrob.android.bluemoon.core.model.ReminderSettings
+import com.ngrob.android.bluemoon.core.onboarding.extractBleedings
 import com.ngrob.android.bluemoon.core.reminder.BluemoonReminderNotificationScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.raphaelebner.roomdatabasebackup.core.RoomBackup
@@ -26,6 +30,10 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
+import com.ngrob.android.bluemoon.core.onboarding.extractFloData
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+
 
 data class UserEditableSettings(
     val shouldTrackBirthControl: Boolean = false,
@@ -50,12 +58,20 @@ class SettingsViewModel @Inject constructor(
             pillRecipe = it.pillRecipe,
             reminderSettings = it.reminderSettings
         )
-
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5.seconds.inWholeMilliseconds),
         initialValue = null
     )
+
+    // For triggering the Snackbar after importing data
+    private val _importResult = MutableSharedFlow<ImportResult>()
+    val importResult: SharedFlow<ImportResult> = _importResult
+
+    sealed class ImportResult {
+        data object Success : ImportResult()
+        data class Failure(val errorMessage: String) : ImportResult()
+    }
 
     fun deleteAllData() {
         viewModelScope.launch {
@@ -126,6 +142,38 @@ class SettingsViewModel @Inject constructor(
                 bleedingRepository.getAllBleedingDates().collectLatest { bleedings ->
                     bluemoonReminderNotificationScheduler.scheduleAll(userData, bleedings)
                 }
+            }
+        }
+    }
+
+    /**
+     * Read a JSON file with user data from Flo, which the user previously exported from Flo.
+     *
+     * @param uri The URI of the JSON file.
+     * @param context
+     */
+    fun readFloJsonFile(uri: Uri, context: Context){
+        val gsonObject = extractFloData(uri, context)
+
+        // Save the data to the database
+        viewModelScope.launch {
+            if (gsonObject == null) {
+                _importResult.emit(ImportResult.Failure("The chosen file contains no readable data."))
+                return@launch
+            }
+
+            withContext(Dispatchers.IO) {
+                val cycleBleedings = try {
+                    extractBleedings(gsonObject)
+                } catch (e: Exception) {
+                    Log.w("SettingsViewModel", "Exception occurred while extracting a List of Bleeding objects from FloData object.")
+                    _importResult.emit(ImportResult.Failure("Unexpected file content structure."))
+                    return@withContext
+                }
+
+                Log.d("Gson object", "Extracted $cycleBleedings")
+                bleedingRepository.importBleedings(cycleBleedings)
+                _importResult.emit(ImportResult.Success)
             }
         }
     }

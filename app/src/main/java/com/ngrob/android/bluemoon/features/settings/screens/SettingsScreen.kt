@@ -22,10 +22,13 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -41,9 +44,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ngrob.android.bluemoon.BuildConfig
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.ui.theme.Gray600
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
+import com.ngrob.android.bluemoon.features.settings.components.ImportSection
 import com.ngrob.android.bluemoon.features.settings.components.PillSection
 import de.raphaelebner.roomdatabasebackup.core.RoomBackup
 import com.ngrob.android.bluemoon.features.settings.components.RemindersParagraph
@@ -79,7 +84,22 @@ fun SettingsScreen(
     }
     val context = LocalContext.current
 
-    Scaffold {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.importResult.collect { result ->
+            val message = when (result) {
+                is SettingsViewModel.ImportResult.Success -> context.getString(R.string.import_successful)
+                is SettingsViewModel.ImportResult.Failure -> context.getString(
+                    R.string.import_failed,
+                    result.errorMessage
+                )
+            }
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
+    Scaffold (snackbarHost = { SnackbarHost(snackbarHostState) }) { paddingValues ->
         Column(Modifier.background(color = Gray900)) {
             Text(
                 text = "Settings",
@@ -236,6 +256,16 @@ fun SettingsScreen(
                             .border(2.dp, Color.Gray)
                             .fillMaxWidth()
                     )
+                    if (uiState !== null) {
+                        ImportSection(viewModel)
+                    }
+                    Spacer(
+                        modifier
+                            .padding(20.dp)
+                            .height(1.dp)
+                            .border(2.dp, Color.Gray)
+                            .fillMaxWidth()
+                    )
                     Column {
                         Text(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
@@ -283,7 +313,7 @@ fun SettingsScreen(
                         Text(text = "Do you really want to delete all data?")
                     },
                     onDismissRequest = {
-
+                        openAlertDialog.value = false
                     },
                     confirmButton = {
                         TextButton(

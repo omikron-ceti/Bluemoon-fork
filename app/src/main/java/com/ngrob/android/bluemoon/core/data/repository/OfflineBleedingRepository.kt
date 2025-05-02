@@ -109,6 +109,10 @@ class OfflineBleedingRepository @Inject constructor(
         bleedingDao.insertBleedings(*entities.toTypedArray())
     }
 
+    override fun importBleedings(bleedings: List<Bleeding>) {
+        bleedingDao.insertBleedings(*bleedings.toTypedArray())
+    }
+
     override suspend fun deleteBleedings(dates: List<LocalDate>) {
         val datesToDeleteIso = dates.map { date ->
             date.format(DateTimeFormatter.ISO_LOCAL_DATE)

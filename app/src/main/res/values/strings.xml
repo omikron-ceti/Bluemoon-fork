@@ -10,4 +10,11 @@
     <string name="pill_emoji">💊</string>
     <string name="core_notifications_reminder_notification_channel_name">Periods reminders</string>
     <string name="core_notifications_reminder_notification_channel_description">Reminders concerning your period and medication</string>
+    <string name="choose_the_app_you_want_to_import">Choose the app to import from</string>
+    <string name="further_instructions">Further instructions</string>
+    <string name="import_wip_hint">"We're working on adding more apps to import from. "</string>
+    <string name="see_more_on_issue">For more information see this issue.</string>
+    <string name="import_successful">Import successful</string>
+    <string name="import_failed">Import failed: %1$s</string>
+    <string name="import_data_from_another_app">Import data from another \napp</string>
 </resources>

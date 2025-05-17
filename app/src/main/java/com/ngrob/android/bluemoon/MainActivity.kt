@@ -13,7 +13,6 @@ import androidx.compose.material.BottomAppBar
 import androidx.compose.material.BottomNavigation
 import androidx.compose.material.BottomNavigationItem
 import androidx.compose.material.Icon
-import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,7 +39,6 @@ import com.ngrob.android.bluemoon.features.calendar.screens.CalendarScreen
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray600
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
-import com.ngrob.android.bluemoon.core.ui.theme.White
 import com.ngrob.android.bluemoon.features.dashboard.screens.DashboardScreen
 import com.ngrob.android.bluemoon.features.edit_period.screens.EditPeriodScreen
 import com.ngrob.android.bluemoon.features.settings.screens.SettingsScreen
@@ -48,7 +46,12 @@ import com.ngrob.android.bluemoon.features.symptom.screens.AddSymptomScreen
 import dagger.hilt.android.AndroidEntryPoint
 import de.raphaelebner.roomdatabasebackup.core.RoomBackup
 import android.Manifest
+import android.graphics.Color
 import android.os.Build
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.material3.Scaffold
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -61,6 +64,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(transparentBarStyle, transparentBarStyle)
+
         roomBackup = RoomBackup(this@MainActivity)
         requestedOrientation = (ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
         setContent {
@@ -71,6 +76,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private val transparentBarStyle = SystemBarStyle.auto(
+    lightScrim = Color.TRANSPARENT,
+    darkScrim = Color.TRANSPARENT,
+    detectDarkMode = { true }
+)
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
@@ -121,7 +131,8 @@ fun BluemoonApp(
     }
 
     Scaffold(
-        backgroundColor = White,
+        modifier = Modifier
+            .fillMaxSize(),
         bottomBar = {
             if (currentRoute != Route.AddSymptom.route && currentRoute != Route.EditPeriod.route) {
                 BottomAppBar(
@@ -182,15 +193,19 @@ fun BluemoonApp(
             startDestination = BottomNavItem.Dashboard.route,
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Gray900)
         ) {
             composable(BottomNavItem.Dashboard.route) {
                 DashboardScreen(
+                    Modifier.padding(innerPadding),
                     navController,
                 )
             }
             composable(BottomNavItem.Calendar.route) {
                 CalendarScreen(
+                    Modifier.padding(innerPadding),
                     navController,
                     onSelectedDay = { newDate -> viewModel.selectDay(newDate) })
             }
@@ -198,14 +213,19 @@ fun BluemoonApp(
             }
             composable(BottomNavItem.Settings.route) {
                 SettingsScreen(
+                    Modifier.padding(innerPadding),
                     roomBackup = roomBackup
                 )
             }
             composable(Route.AddSymptom.route) {
-                AddSymptomScreen(navController, currentDate = uiState.selectedDay)
+                AddSymptomScreen(
+                    Modifier.padding(innerPadding),
+                    navController,
+                    currentDate = uiState.selectedDay
+                )
             }
             composable(Route.EditPeriod.route) {
-                EditPeriodScreen(navController)
+                EditPeriodScreen(Modifier.padding(innerPadding), navController)
             }
         }
     }

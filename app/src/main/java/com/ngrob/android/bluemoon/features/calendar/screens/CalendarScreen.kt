@@ -17,13 +17,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
-import androidx.compose.material.FabPosition
-import androidx.compose.material.FloatingActionButton
-import androidx.compose.material.Icon
-import androidx.compose.material.Scaffold
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -71,11 +71,11 @@ import java.util.stream.Collectors
 import java.util.stream.LongStream
 
 
-@SuppressLint("UnusedMaterialScaffoldPaddingParameter")
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun CalendarScreen(
-    nav: NavHostController,
     modifier: Modifier = Modifier,
+    nav: NavHostController,
     viewModel: CalendarViewModel = hiltViewModel(),
     onSelectedDay: (LocalDate) -> Unit
 ) {
@@ -134,7 +134,8 @@ fun CalendarScreen(
         monthState.currentMonth = YearMonth.from(selection[0])
         val weekStart = selection[0].minusDays(selection[0].dayOfWeek.value.toLong() - 1)
 
-        weekState.currentWeek = Week(LongStream.iterate(0) { i -> i + 1 }.limit(7).mapToObj { i ->
+        weekState.currentWeek = Week(
+            LongStream.iterate(0) { i -> i + 1 }.limit(7).mapToObj { i ->
             weekStart.plusDays(
                 i
             )
@@ -165,23 +166,26 @@ fun CalendarScreen(
     val dateFormatted = uiState.selectedDay?.format(
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     )
-    Scaffold(floatingActionButtonPosition = FabPosition.End, floatingActionButton = {
-        if (uiState.fabVisible) {
-            FloatingActionButton(
-                modifier = Modifier.size(65.dp),
-                backgroundColor = Black,
-                contentColor = Color.White,
-                onClick = { nav.navigate("add_symptom") },
-                shape = CircleShape,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Add,
-                    contentDescription = "Track a symptom",
-                    Modifier.size(30.dp)
-                )
+    Scaffold(
+        modifier.fillMaxSize(),
+        floatingActionButtonPosition = FabPosition.End,
+        floatingActionButton = {
+            if (uiState.fabVisible) {
+                FloatingActionButton(
+                    modifier = Modifier.size(65.dp),
+                    containerColor = Black,
+                    contentColor = Color.White,
+                    onClick = { nav.navigate("add_symptom") },
+                    shape = CircleShape,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = "Track a symptom",
+                        Modifier.size(30.dp)
+                    )
+                }
             }
-        }
-    }) {
+        }) {
         Column(
             Modifier
                 .background(color = Gray900)
@@ -195,20 +199,20 @@ fun CalendarScreen(
             AnimatedContent(monthCalendarVisible, label = "Calendar", transitionSpec = {
                 fadeIn(
                     animationSpec = tween(10)
-                ) togetherWith slideOut(animationSpec = tween(10),
+                ) togetherWith slideOut(
+                    animationSpec = tween(10),
                     targetOffset = { IntOffset(0, it.height) })
             }) { monthCalendarVisible ->
 
                 if (monthCalendarVisible) {
                     Calendar(
-                        modifier.testTag("MonthCalendar"),
+                        Modifier.testTag("MonthCalendar"),
                         calendarState = calendarState,
                         bleedingDays = bleedingDays,
                         predictedBleedingDays = uiState.bleedingDaysPredicted
                     )
                 } else {
                     WeekCalendar(
-                        modifier,
                         calendarState = weekCalendarState,
                         bleedingDays = bleedingDays,
                         predictedBleedingDays = uiState.bleedingDaysPredicted
@@ -245,6 +249,6 @@ fun CalendarScreen(
 @Composable
 fun CalendarViewPreview() {
     BluemoonTheme {
-        CalendarScreen(rememberNavController(), onSelectedDay = {})
+        CalendarScreen(modifier = Modifier, rememberNavController(), onSelectedDay = {})
     }
 }

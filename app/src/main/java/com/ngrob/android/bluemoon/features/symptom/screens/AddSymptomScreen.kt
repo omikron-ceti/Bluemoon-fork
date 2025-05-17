@@ -73,6 +73,7 @@ fun SelectSymptomCard(
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
 fun AddSymptomScreen(
+    modifier: Modifier = Modifier,
     navController: NavController,
     viewModel: AddSymptomViewModel = hiltViewModel(),
     currentDate: LocalDate,
@@ -80,7 +81,7 @@ fun AddSymptomScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val coroutineScope = rememberCoroutineScope()
-    Scaffold {
+    Scaffold(modifier) {
         Column(Modifier.background(color = Gray900)) {
             Text(
                 text = "Add data",
@@ -101,7 +102,8 @@ fun AddSymptomScreen(
 //                        CardEntryItem.Mood
                     )
                 ) {
-                    SelectSymptomCard(item = it,
+                    SelectSymptomCard(
+                        item = it,
                         onSelect = { viewModel.selectTrackingType(it.type) })
                 }
             }
@@ -120,10 +122,11 @@ fun AddSymptomScreen(
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(uiState.currentSymptom.displayString, fontWeight = FontWeight.W800)
-                    LazyColumn(modifier = Modifier.fillMaxHeight(0.8f)){
+                    LazyColumn(modifier = Modifier.fillMaxHeight(0.8f)) {
                         itemsIndexed(uiState.symptomInputMap[uiState.currentSymptom]!!) { index, option ->
                             if (option is SingleChoiceOption) {
-                                SingleChoiceOptionComponent(singleChoice = option,
+                                SingleChoiceOptionComponent(
+                                    singleChoice = option,
                                     onAnswer = { selectedAnswer ->
                                         viewModel.answerQuestion(index, selectedAnswer)
                                     },
@@ -132,7 +135,8 @@ fun AddSymptomScreen(
                                     })
                             }
                             if (option is MultipleChoiceOption) {
-                                MultipleChoiceOptionComponent(multipleChoice = option,
+                                MultipleChoiceOptionComponent(
+                                    multipleChoice = option,
                                     onAnswer = { selectedAnswer ->
                                         viewModel.answerQuestion(index, selectedAnswer)
                                     },

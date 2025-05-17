@@ -4,16 +4,19 @@ plugins {
     id 'kotlin-kapt'
     id 'com.google.dagger.hilt.android'
     id "com.google.protobuf" version "0.9.4"
+    id 'org.jetbrains.compose' version '1.8.0'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.1.20'
+
 }
 
 android {
     namespace 'com.ngrob.android.bluemoon'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId 'ch.nilsgrob.android.bluemoon'
         minSdk 26
-        targetSdk 34
+        targetSdk 35
         versionCode 6
         versionName "1.0.5"
 
@@ -50,6 +53,7 @@ android {
     }
     buildFeatures {
         compose true
+        buildConfig true
     }
     composeOptions {
         kotlinCompilerExtensionVersion '1.5.6'
@@ -63,36 +67,36 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.compose.material3:material3-window-size-class:1.1.2'
-    implementation 'com.google.code.gson:gson:2.12.1'
-    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3'
-    def nav_version = "2.7.1"
+    implementation 'androidx.compose.material3:material3-window-size-class:1.3.2'
+    implementation 'com.google.code.gson:gson:2.13.1'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.9.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1'
+    def nav_version = '2.9.0'
     implementation "androidx.navigation:navigation-compose:$nav_version"
-    implementation 'androidx.core:core-ktx:1.7.0'
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.3.1'
-    implementation 'androidx.activity:activity-compose:1.3.1'
+    implementation 'androidx.core:core-ktx:1.16.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.9.0'
+    implementation 'androidx.activity:activity-compose:1.10.1'
     implementation 'androidx.compose.material:material-icons-extended'
-    implementation "androidx.compose.ui:ui:$compose_ui_version"
+    implementation "androidx.compose.ui:ui:1.8.1"
     implementation "androidx.compose.ui:ui-tooling-preview:$compose_ui_version"
-    implementation "androidx.compose.material:material:1.5.0"
-    implementation("androidx.compose.material3:material3:1.1.2")
-    implementation "androidx.window:window:1.2.0"
+    implementation 'androidx.compose.material:material:1.8.1'
+    implementation('androidx.compose.material3:material3:1.3.2')
+    implementation 'androidx.window:window:1.3.0'
 
     implementation "io.github.boguszpawlowski.composecalendar:composecalendar:1.1.0"
 
     testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.4'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.0'
-    androidTestImplementation "androidx.compose.ui:ui-test-junit4:$compose_ui_version"
-    androidTestImplementation "androidx.test:rules:$compose_ui_version"
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+    androidTestImplementation "androidx.compose.ui:ui-test-junit4:1.8.1"
+    androidTestImplementation "androidx.test:rules:1.6.1"
 
-    androidTestImplementation 'org.mockito:mockito-core:2.8.9'
+    androidTestImplementation 'org.mockito:mockito-core:5.17.0'
 
     debugImplementation "androidx.compose.ui:ui-tooling:$compose_ui_version"
     debugImplementation "androidx.compose.ui:ui-test-manifest:$compose_ui_version"
 
-    def room_version = "2.5.2"
+    def room_version = '2.7.1'
     implementation "androidx.room:room-runtime:$room_version"
     annotationProcessor "androidx.room:room-compiler:$room_version"
 
@@ -102,27 +106,27 @@ dependencies {
     //ksp "androidx.room:room-compiler:$room_version"
     implementation "androidx.room:room-ktx:$room_version"
 
-    implementation 'de.raphaelebner:roomdatabasebackup:1.0.0-beta13'
+    implementation 'de.raphaelebner:roomdatabasebackup:1.1.0'
 
-    implementation "com.google.dagger:hilt-android:2.48"
-    implementation "androidx.hilt:hilt-navigation-compose:1.0.0"
-    kapt "com.google.dagger:hilt-compiler:2.48"
+    implementation 'com.google.dagger:hilt-android:2.56.2'
+    implementation 'androidx.hilt:hilt-navigation-compose:1.2.0'
+    kapt 'com.google.dagger:hilt-compiler:2.56.2'
 
 
-    implementation "androidx.datastore:datastore:1.0.0"
-    api 'com.google.protobuf:protobuf-kotlin-lite:3.25.2'
-    implementation("com.google.protobuf:protobuf-javalite:3.25.2")
+    implementation 'androidx.datastore:datastore:1.1.6'
+    api 'com.google.protobuf:protobuf-kotlin-lite:4.31.0'
+    implementation('com.google.protobuf:protobuf-javalite:4.31.0')
 
-    def accompanist_version = "0.32.0"
+    def accompanist_version = '0.37.3'
     implementation "com.google.accompanist:accompanist-permissions:$accompanist_version"
 
     def activity_version = "1.8.2"
-    implementation "androidx.activity:activity-ktx:$activity_version"
+    implementation "androidx.activity:activity-ktx:1.10.1"
 
-    androidTestImplementation 'com.google.dagger:hilt-android-testing:2.44'
+    androidTestImplementation 'com.google.dagger:hilt-android-testing:2.56.2'
 
     // Test rules and transitive dependencies:
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4:$compose_ui_version")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.8.1")
     // Needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>():
     debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_ui_version")
 

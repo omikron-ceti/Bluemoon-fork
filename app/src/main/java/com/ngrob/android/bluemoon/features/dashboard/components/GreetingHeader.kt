@@ -40,7 +40,6 @@ fun GreetingHeader(
             },
             color = White,
             fontSize = 20.sp,
-            lineHeight = 150.sp,
             textAlign = TextAlign.Left
         )
 //        Text(

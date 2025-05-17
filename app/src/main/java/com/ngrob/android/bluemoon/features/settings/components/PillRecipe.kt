@@ -17,6 +17,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -43,6 +44,18 @@ import java.time.format.DateTimeFormatter
 
 
 @OptIn(ExperimentalMaterial3Api::class)
+object PastOrPresentSelectableDates : SelectableDates {
+    override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+        return utcTimeMillis <= System.currentTimeMillis()
+    }
+
+    override fun isSelectableYear(year: Int): Boolean {
+        return year <= LocalDate.now().year
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PillRecipe(
     recipe: PillRecipe,
@@ -62,6 +75,7 @@ fun PillRecipe(
         initialSelectedDateMillis = firstIntake.atStartOfDay(ZoneId.systemDefault()).toInstant()
             .toEpochMilli(),
         initialDisplayedMonthMillis = null,
+        selectableDates = PastOrPresentSelectableDates
     )
     if (datePickerDialogOpen) {
         DatePickerDialog(onDismissRequest = {}, dismissButton = {
@@ -94,9 +108,6 @@ fun PillRecipe(
                         .fillMaxWidth()
                         .padding(vertical = 5.dp), textAlign = TextAlign.Center
                 )
-            }, dateValidator = {
-                Instant.ofEpochMilli(it)
-                    .atZone(ZoneId.systemDefault()).toLocalDate() <= LocalDate.now()
             })
 
         })

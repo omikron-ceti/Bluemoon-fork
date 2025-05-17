@@ -37,6 +37,7 @@ import java.time.temporal.ChronoUnit
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun EditPeriodScreen(
+    modifier: Modifier = Modifier,
     nav: NavHostController,
     viewModel: EditPeriodViewModel = hiltViewModel(),
 ) {
@@ -64,7 +65,7 @@ fun EditPeriodScreen(
             DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
         )
     }
-    Scaffold {
+    Scaffold(modifier) {
         Column(
             Modifier.background(color = Gray900),
             verticalArrangement = Arrangement.SpaceAround

@@ -99,7 +99,9 @@ fun SettingsScreen(
         }
     }
 
-    Scaffold (snackbarHost = { SnackbarHost(snackbarHostState) }) { paddingValues ->
+    Scaffold(
+        modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) }) { paddingValues ->
         Column(Modifier.background(color = Gray900)) {
             Text(
                 text = "Settings",
@@ -115,7 +117,7 @@ fun SettingsScreen(
                 shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
             ) {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState(0))) {
-                    Spacer(modifier.padding(10.dp))
+                    Spacer(Modifier.padding(10.dp))
                     if (uiState !== null) {
                         PillSection(
                             shouldTrackBirthControl = uiState!!.shouldTrackBirthControl,
@@ -124,7 +126,7 @@ fun SettingsScreen(
                             onRecipeChange = { viewModel.setPillRecipe(it) },
                         )
                         Spacer(
-                            modifier
+                            Modifier
                                 .padding(20.dp)
                                 .height(1.dp)
                                 .border(2.dp, Color.Gray)
@@ -137,7 +139,7 @@ fun SettingsScreen(
                         )
                     }
                     Spacer(
-                        modifier
+                        Modifier
                             .padding(20.dp)
                             .height(1.dp)
                             .border(2.dp, Color.Gray)
@@ -210,7 +212,7 @@ fun SettingsScreen(
                         }
                     }
                     Spacer(
-                        modifier
+                        Modifier
                             .padding(20.dp)
                             .height(1.dp)
                             .border(2.dp, Color.Gray)
@@ -250,7 +252,7 @@ fun SettingsScreen(
                         }
                     }
                     Spacer(
-                        modifier
+                        Modifier
                             .padding(20.dp)
                             .height(1.dp)
                             .border(2.dp, Color.Gray)
@@ -260,7 +262,7 @@ fun SettingsScreen(
                         ImportSection(viewModel)
                     }
                     Spacer(
-                        modifier
+                        Modifier
                             .padding(20.dp)
                             .height(1.dp)
                             .border(2.dp, Color.Gray)

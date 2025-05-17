@@ -1,0 +1,3 @@
+v1.1.0:
+- Added support for importing data from Flo
+- Fixed a bug that prevented period dates from being deleted

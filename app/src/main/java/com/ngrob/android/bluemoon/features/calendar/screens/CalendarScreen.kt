@@ -13,17 +13,9 @@ import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,7 +27,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,7 +36,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import com.ngrob.android.bluemoon.core.ui.theme.Black
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
@@ -87,6 +77,8 @@ fun CalendarScreen(
         MonthState(initialMonth = weekState.currentWeek.yearMonth)
     }
 
+    LaunchedEffect(Unit) { onSelectedDay(LocalDate.now()) }
+
     LaunchedEffect(monthState) {
         snapshotFlow { monthState.currentMonth }.onEach { viewModel.onMonthChanged(it) }
             .launchIn(this)
@@ -104,7 +96,7 @@ fun CalendarScreen(
             true
         },
         initialSelectionMode = SelectionMode.Single,
-        initialSelection = if (uiState.selectedDay != null) listOf(uiState.selectedDay!!) else emptyList(),
+        initialSelection = listOf(uiState.selectedDay!!),
         monthState = monthState
     )
 
@@ -136,10 +128,10 @@ fun CalendarScreen(
 
         weekState.currentWeek = Week(
             LongStream.iterate(0) { i -> i + 1 }.limit(7).mapToObj { i ->
-            weekStart.plusDays(
-                i
-            )
-        }.collect(Collectors.toList())
+                weekStart.plusDays(
+                    i
+                )
+            }.collect(Collectors.toList())
 
         )
     }
@@ -166,81 +158,61 @@ fun CalendarScreen(
     val dateFormatted = uiState.selectedDay?.format(
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     )
-    Scaffold(
-        modifier.fillMaxSize(),
-        floatingActionButtonPosition = FabPosition.End,
-        floatingActionButton = {
-            if (uiState.fabVisible) {
-                FloatingActionButton(
-                    modifier = Modifier.size(65.dp),
-                    containerColor = Black,
-                    contentColor = Color.White,
-                    onClick = { nav.navigate("add_symptom") },
-                    shape = CircleShape,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = "Track a symptom",
-                        Modifier.size(30.dp)
-                    )
-                }
+
+    Column(
+        modifier
+            .background(color = Gray900)
+            .scrollable(
+                orientation = Orientation.Vertical,
+                state = rememberScrollableState { delta ->
+                    scrollOffset += delta
+                    delta
+                })
+    ) {
+        AnimatedContent(monthCalendarVisible, label = "Calendar", transitionSpec = {
+            fadeIn(
+                animationSpec = tween(10)
+            ) togetherWith slideOut(
+                animationSpec = tween(10),
+                targetOffset = { IntOffset(0, it.height) })
+        }) { monthCalendarVisible ->
+
+            if (monthCalendarVisible) {
+                Calendar(
+                    Modifier.testTag("MonthCalendar"),
+                    calendarState = calendarState,
+                    bleedingDays = bleedingDays,
+                    predictedBleedingDays = uiState.bleedingDaysPredicted
+                )
+            } else {
+                WeekCalendar(
+                    calendarState = weekCalendarState,
+                    bleedingDays = bleedingDays,
+                    predictedBleedingDays = uiState.bleedingDaysPredicted
+                )
             }
-        }) {
-        Column(
-            Modifier
-                .background(color = Gray900)
-                .scrollable(
-                    orientation = Orientation.Vertical,
-                    state = rememberScrollableState { delta ->
-                        scrollOffset += delta
-                        delta
-                    })
+
+
+        }
+        Card(
+            modifier = Modifier.fillMaxSize(),
+            backgroundColor = White,
+            elevation = 0.dp,
+            shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
         ) {
-            AnimatedContent(monthCalendarVisible, label = "Calendar", transitionSpec = {
-                fadeIn(
-                    animationSpec = tween(10)
-                ) togetherWith slideOut(
-                    animationSpec = tween(10),
-                    targetOffset = { IntOffset(0, it.height) })
-            }) { monthCalendarVisible ->
-
-                if (monthCalendarVisible) {
-                    Calendar(
-                        Modifier.testTag("MonthCalendar"),
-                        calendarState = calendarState,
-                        bleedingDays = bleedingDays,
-                        predictedBleedingDays = uiState.bleedingDaysPredicted
-                    )
-                } else {
-                    WeekCalendar(
-                        calendarState = weekCalendarState,
-                        bleedingDays = bleedingDays,
-                        predictedBleedingDays = uiState.bleedingDaysPredicted
-                    )
-                }
-
-
+            Column {
+                Text(
+                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                    text = dateFormatted ?: "No day selected",
+                    fontWeight = FontWeight.W500,
+                    fontSize = 18.sp,
+                    color = Gray900
+                )
+                EntriesList(items = dayEntries, onDismissed = {
+                    viewModel.onDismissed(it)
+                })
             }
-            Card(
-                modifier = Modifier.fillMaxSize(),
-                backgroundColor = White,
-                elevation = 0.dp,
-                shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
-            ) {
-                Column {
-                    Text(
-                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                        text = dateFormatted ?: "No day selected",
-                        fontWeight = FontWeight.W500,
-                        fontSize = 18.sp,
-                        color = Gray900
-                    )
-                    EntriesList(items = dayEntries, onDismissed = {
-                        viewModel.onDismissed(it)
-                    })
-                }
 
-            }
         }
     }
 }

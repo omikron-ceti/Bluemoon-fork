@@ -13,3 +13,4 @@ Screenshot*
 /fastlane/report.xml
 /fastlane/README.md
 /app/release/*
+/app/lint

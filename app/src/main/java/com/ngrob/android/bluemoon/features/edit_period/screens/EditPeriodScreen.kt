@@ -65,140 +65,139 @@ fun EditPeriodScreen(
             DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
         )
     }
-    Scaffold(modifier) {
-        Column(
-            Modifier.background(color = Gray900),
-            verticalArrangement = Arrangement.SpaceAround
+
+    Column(
+        modifier.background(color = Gray900),
+        verticalArrangement = Arrangement.SpaceAround
+    ) {
+        LazyColumn(
+            state = calendarListState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.6f)
+                .testTag("editScreenLazyColumn")
         ) {
-            LazyColumn(
-                state = calendarListState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.6f)
-                    .testTag("editScreenLazyColumn")
-            ) {
-                item {
-                    EditCalendar(
-                        calendarState = rememberCalendarState(
-                            initialMonth = uiState.currentMonth.minusMonths(1)
-                        ),
-                        bleedingDays = bleedingDays,
-                        cycleTracker = uiState.cycleTracker,
-                        onDayClicked = { viewModel.onBleedingDayClicked(it) }
-                    )
-                }
-                item {
+            item {
+                EditCalendar(
+                    calendarState = rememberCalendarState(
+                        initialMonth = uiState.currentMonth.minusMonths(1)
+                    ),
+                    bleedingDays = bleedingDays,
+                    cycleTracker = uiState.cycleTracker,
+                    onDayClicked = { viewModel.onBleedingDayClicked(it) }
+                )
+            }
+            item {
 
-                    EditCalendar(
-                        calendarState = rememberCalendarState(
-                            initialMonth = uiState.currentMonth
-                        ),
-                        bleedingDays = bleedingDays,
-                        cycleTracker = uiState.cycleTracker,
-                        onDayClicked = { viewModel.onBleedingDayClicked(it) }
-                    )
-                }
-                item {
-                    EditCalendar(
-                        calendarState = rememberCalendarState(
-                            initialMonth = uiState.currentMonth.plusMonths(1)
-                        ),
-                        bleedingDays = bleedingDays,
-                        cycleTracker = uiState.cycleTracker,
-                        onDayClicked = { viewModel.onBleedingDayClicked(it) }
-                    )
-                }
-
+                EditCalendar(
+                    calendarState = rememberCalendarState(
+                        initialMonth = uiState.currentMonth
+                    ),
+                    bleedingDays = bleedingDays,
+                    cycleTracker = uiState.cycleTracker,
+                    onDayClicked = { viewModel.onBleedingDayClicked(it) }
+                )
+            }
+            item {
+                EditCalendar(
+                    calendarState = rememberCalendarState(
+                        initialMonth = uiState.currentMonth.plusMonths(1)
+                    ),
+                    bleedingDays = bleedingDays,
+                    cycleTracker = uiState.cycleTracker,
+                    onDayClicked = { viewModel.onBleedingDayClicked(it) }
+                )
             }
 
-            Card(
-                modifier = Modifier.fillMaxSize(),
-                backgroundColor = White,
-                elevation = 0.dp,
-                shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
+        }
+
+        Card(
+            modifier = Modifier.fillMaxSize(),
+            backgroundColor = White,
+            elevation = 0.dp,
+            shape = RoundedCornerShape(30.dp, 30.dp, 0.dp, 0.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxHeight(),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(
-                    modifier = Modifier.fillMaxHeight(),
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
+                Column {
+                    Text(
+                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                        text = "Latest Period",
+                        fontWeight = FontWeight.W500,
+                        fontSize = 16.sp,
+                        color = Gray900
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Text(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                            text = "Latest Period",
+                            text = "Start",
                             fontWeight = FontWeight.W500,
-                            fontSize = 16.sp,
+                            fontSize = 14.sp,
                             color = Gray900
                         )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = "Start",
-                                fontWeight = FontWeight.W500,
-                                fontSize = 14.sp,
-                                color = Gray900
-                            )
-                            Text(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = periodStart,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 14.sp,
-                                color = Gray900
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = "End",
-                                fontWeight = FontWeight.W500,
-                                fontSize = 14.sp,
-                                color = Gray900
-                            )
-                            Text(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = periodEnd,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 14.sp,
-                                color = Gray900
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = "Length",
-                                fontWeight = FontWeight.W500,
-                                fontSize = 14.sp,
-                                color = Gray900,
-                            )
-                            Text(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = periodLength,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 14.sp,
-                                color = Gray900
-                            )
-                        }
+                        Text(
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                            text = periodStart,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp,
+                            color = Gray900
+                        )
                     }
-                    Button(
-                        label = "Save Data",
-                        enabled = uiState.saveButtonEnabled,
-                        onClick = {
-                            viewModel.saveData()
-                            nav.popBackStack()
-                        },
-                        primary = false,
-                        modifier = Modifier.padding(8.dp)
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                            text = "End",
+                            fontWeight = FontWeight.W500,
+                            fontSize = 14.sp,
+                            color = Gray900
+                        )
+                        Text(
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                            text = periodEnd,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp,
+                            color = Gray900
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                            text = "Length",
+                            fontWeight = FontWeight.W500,
+                            fontSize = 14.sp,
+                            color = Gray900,
+                        )
+                        Text(
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
+                            text = periodLength,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp,
+                            color = Gray900
+                        )
+                    }
                 }
+                Button(
+                    label = "Save Data",
+                    enabled = uiState.saveButtonEnabled,
+                    onClick = {
+                        viewModel.saveData()
+                        nav.popBackStack()
+                    },
+                    primary = false,
+                    modifier = Modifier.padding(8.dp)
+                )
             }
         }
     }

@@ -35,11 +35,10 @@ data class TrackedItem(
 )
 
 data class CalendarUiState(
-    val selectedDay: LocalDate? = null,
+    val selectedDay: LocalDate,
     val bleedingDays: List<LocalDate> = emptyList(),
     val dayEntries: List<TrackedItem> = emptyList(),
     val bleedingDaysPredicted: List<LocalDate> = emptyList(),
-    val fabVisible: Boolean = false
 )
 
 @HiltViewModel
@@ -69,7 +68,7 @@ class CalendarViewModel @Inject constructor(
         }.flatMapLatest { it }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5.seconds.inWholeMilliseconds),
-            initialValue = CalendarUiState(),
+            initialValue = CalendarUiState(selectedDay = LocalDate.now(clock)),
         )
 
     init {
@@ -142,8 +141,8 @@ class CalendarViewModel @Inject constructor(
             bleedingDaysPredicted = menstruationCycleTracker.predictPeriodDaysOfMonth(currentMonth),
             bleedingDays = bleedingsOfMonth,
             dayEntries = allEntries.sortedBy { it.loggedAt }.toList(),
-            fabVisible = selectedDay <= LocalDate.now(clock)
-        )
+
+            )
 
 
     }

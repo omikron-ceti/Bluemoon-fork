@@ -11,11 +11,12 @@ import javax.inject.Inject
 
 data class MainActivityUiState(
     val selectedDay: LocalDate,
+    val fabVisible: Boolean = false
 )
 
 @HiltViewModel
 class BluemoonAppViewModel @Inject constructor(
-    clock: Clock
+    private val clock: Clock
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(MainActivityUiState(LocalDate.now(clock)))
     val uiState = _uiState.asStateFlow()
@@ -24,6 +25,7 @@ class BluemoonAppViewModel @Inject constructor(
         _uiState.update { currentState ->
             currentState.copy(
                 selectedDay = newDay,
+                fabVisible = newDay <= LocalDate.now(clock)
             )
         }
     }

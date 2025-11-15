@@ -2,9 +2,12 @@ package com.ngrob.android.bluemoon.core.model
 
 import com.google.gson.annotations.SerializedName
 
+/**
+ * This class and its nested classes represents the structure of data exported from the Flo application in JSON format to facilitate easy deserialization using libraries like Gson.
+ */
 data class FloData(
     var operationalData: OperationalData? = null
-)
+) : ExternalAppData
 
 data class OperationalData(
     var cycles: List<CycleData>? = null

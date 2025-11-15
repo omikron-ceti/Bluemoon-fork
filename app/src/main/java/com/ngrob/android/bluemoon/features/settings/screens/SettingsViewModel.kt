@@ -15,7 +15,7 @@ import com.ngrob.android.bluemoon.core.data.repository.UserDataRepository
 import com.ngrob.android.bluemoon.core.database.BluemoonDatabase
 import com.ngrob.android.bluemoon.core.model.PillRecipe
 import com.ngrob.android.bluemoon.core.model.ReminderSettings
-import com.ngrob.android.bluemoon.core.onboarding.extractBleedings
+import com.ngrob.android.bluemoon.core.onboarding.ImportData
 import com.ngrob.android.bluemoon.core.reminder.BluemoonReminderNotificationScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.raphaelebner.roomdatabasebackup.core.RoomBackup
@@ -30,7 +30,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
-import com.ngrob.android.bluemoon.core.onboarding.extractFloData
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 
@@ -147,26 +146,18 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Read a JSON file with user data from Flo, which the user previously exported from Flo.
+     * Read a data file from an external tracking app, convert it and store it in the database.
      *
-     * @param uri The URI of the JSON file.
+     * @param uri The URI of the data file.
      * @param context
      */
-    fun readFloJsonFile(uri: Uri, context: Context){
-        val gsonObject = extractFloData(uri, context)
-
-        // Save the data to the database
+    fun storeDataFromExternalApp(uri: Uri, strategy: ImportData, context: Context){
         viewModelScope.launch {
-            if (gsonObject == null) {
-                _importResult.emit(ImportResult.Failure("The chosen file contains no readable data."))
-                return@launch
-            }
-
             withContext(Dispatchers.IO) {
                 val cycleBleedings = try {
-                    extractBleedings(gsonObject)
+                    strategy.importData(uri, context)
                 } catch (e: Exception) {
-                    Log.w("SettingsViewModel", "Exception occurred while extracting a List of Bleeding objects from FloData object.")
+                    Log.w("SettingsViewModel", e.stackTraceToString())
                     _importResult.emit(ImportResult.Failure("Unexpected file content structure."))
                     return@withContext
                 }

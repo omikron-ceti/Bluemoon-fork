@@ -39,7 +39,7 @@ import androidx.core.net.toUri
 @ExperimentalMaterial3Api
 @Composable
 fun ImportDialog(
-    onDismissRequest: () -> Unit, onFloImport: () -> Unit
+    onDismissRequest: () -> Unit, onFloImport: () -> Unit, onClueImport: () -> Unit
 ) {
     val context = LocalContext.current
     val docUrl = "https://gitlab.com/ngrob/bluemoon-android/-/wikis/import-data"
@@ -143,6 +143,18 @@ fun ImportDialog(
                         Text("Flo")
                     }
                 }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    OutlinedButton(
+                        onClueImport, modifier = Modifier
+                            .padding(10.dp)
+                            .fillMaxWidth()
+                    ) {
+                        Text("Clue")
+                    }
+                }
                 ClickableTextWithURL(
                     workInProgressHint,
                     modifier = Modifier.fillMaxWidth(),
@@ -159,6 +171,6 @@ fun ImportDialog(
 @Composable
 fun ImportDialogPreview() {
     BluemoonTheme {
-        ImportDialog({}, {})
+        ImportDialog({}, {}, {})
     }
 }

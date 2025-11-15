@@ -25,24 +25,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ngrob.android.bluemoon.R
+import com.ngrob.android.bluemoon.core.onboarding.ImportData
+import com.ngrob.android.bluemoon.core.onboarding.ImportDataFromClue
+import com.ngrob.android.bluemoon.core.onboarding.ImportDataFromFlo
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.features.settings.screens.SettingsViewModel
 
-enum class AppToImportFrom {
-    FLO,
-}
 
 @Composable
 fun ImportSection(
     viewModel: SettingsViewModel
 ) {
     val context = LocalContext.current
-    val appToImportFrom: MutableState<AppToImportFrom?> = remember { mutableStateOf(null) }
+    val importStrategy: MutableState<ImportData?> = remember { mutableStateOf(null) }
 
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-            if (uri != null && appToImportFrom.value == AppToImportFrom.FLO) {
-                viewModel.readFloJsonFile(uri, context)
+            val currentImportStrategy = importStrategy.value
+            if (uri != null && currentImportStrategy != null) {
+                viewModel.storeDataFromExternalApp(uri, currentImportStrategy, context)
             }
         }
     val openImportDialog = remember { mutableStateOf(false) }
@@ -80,7 +81,11 @@ fun ImportSection(
             ImportDialog(onDismissRequest = {
                 openImportDialog.value = false
             }, onFloImport = {
-                appToImportFrom.value = AppToImportFrom.FLO
+                importStrategy.value = ImportDataFromFlo()
+                openImportDialog.value = false
+                launcher.launch("application/json")
+            }, onClueImport = {
+                importStrategy.value = ImportDataFromClue()
                 openImportDialog.value = false
                 launcher.launch("application/json")
             })

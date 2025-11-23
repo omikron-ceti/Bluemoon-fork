@@ -42,7 +42,7 @@ import java.util.Locale
 fun MonthHeader(monthState: MonthState) {
     Row {
         Text(
-            monthState.currentMonth.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
+            monthState.currentMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault()),
             style = MaterialTheme.typography.h2,
             modifier = Modifier.padding(15.dp, 15.dp, 15.dp, 0.dp)
         )
@@ -61,7 +61,7 @@ fun CustomWeekHeader(daysOfWeek: List<DayOfWeek>) {
         daysOfWeek.forEach { dayOfWeek ->
             Text(
                 textAlign = TextAlign.Center,
-                text = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ROOT),
+                text = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
                 style = MaterialTheme.typography.h3,
                 modifier = Modifier
                     .weight(1f)

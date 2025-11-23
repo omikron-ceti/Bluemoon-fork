@@ -28,12 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.model.PillRecipe
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
@@ -82,7 +84,7 @@ fun PillRecipe(
             TextButton(onClick = {
                 datePickerDialogOpen = false
             }) {
-                Text(text = "Cancel")
+                Text(text = stringResource(R.string.cancel))
             }
 
         }, confirmButton = {
@@ -97,13 +99,13 @@ fun PillRecipe(
 
                 )
             }) {
-                Text(text = "Confirm")
+                Text(text = stringResource(R.string.confirm))
             }
 
         }, content = {
             DatePicker(state = datePickerState, title = {
                 Text(
-                    text = "First intake of Pill",
+                    text = stringResource(R.string.first_intake_of_pill),
                     Modifier
                         .fillMaxWidth()
                         .padding(vertical = 5.dp), textAlign = TextAlign.Center
@@ -117,7 +119,7 @@ fun PillRecipe(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 4.dp),
-            text = "Pill Recipe",
+            text = stringResource(R.string.pill_recipe),
             fontWeight = FontWeight.W500,
             fontSize = 18.sp,
             color = Gray900
@@ -129,7 +131,7 @@ fun PillRecipe(
         ) {
             Text(
                 modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
-                text = "Number of Pills\nin pack",
+                text = stringResource(R.string.number_of_pills_in_pack),
                 fontWeight = FontWeight.W500,
                 fontSize = 12.sp,
                 color = Gray900
@@ -198,7 +200,7 @@ fun PillRecipe(
         ) {
             Text(
                 modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
-                text = "Date of first\nintake",
+                text = stringResource(R.string.date_of_first_intake),
                 fontWeight = FontWeight.W500,
                 fontSize = 12.sp,
                 color = Gray900

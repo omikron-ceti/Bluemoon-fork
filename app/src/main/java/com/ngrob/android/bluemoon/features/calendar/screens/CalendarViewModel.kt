@@ -1,15 +1,18 @@
 package com.ngrob.android.bluemoon.features.calendar.screens
 
+import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ngrob.android.bluemoon.MenstruationCycleTracker
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.data.repository.BleedingRepository
 import com.ngrob.android.bluemoon.core.data.repository.PillRepository
 import com.ngrob.android.bluemoon.core.data.repository.SexRepository
 import com.ngrob.android.bluemoon.features.calendar.components.CardEntryItem
 import com.ngrob.android.bluemoon.features.calendar.components.TrackingTypes
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,6 +46,7 @@ data class CalendarUiState(
 
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
+    @ApplicationContext private val ctx: Context,
     private val savedStateHandle: SavedStateHandle,
     private val sexRepository: SexRepository,
     private val bleedingRepository: BleedingRepository,
@@ -102,9 +106,10 @@ class CalendarViewModel @Inject constructor(
                 loggedAt = LocalDateTime.parse(
                     entry.sex.loggedAt, DateTimeFormatter.ISO_DATE_TIME
                 ) ?: LocalDateTime.now(clock),
-                values = mapOf("type" to listOf(entry.sex.type.toString()),
-                    "contraceptives" to entry.contraceptives.map {
-                        it.contraceptive.toString()
+                values = mapOf(
+                    ctx.getString(R.string.type) to listOf(entry.sex.type.getString(ctx)),
+                    ctx.getString(R.string.contraceptives) to entry.contraceptives.map {
+                        it.contraceptive.getString(ctx)
                     }),
                 cardEntryItem = CardEntryItem.Sex
             )
@@ -117,7 +122,7 @@ class CalendarViewModel @Inject constructor(
                 loggedAt = LocalDateTime.parse(
                     pill.loggedAt, DateTimeFormatter.ISO_DATE_TIME
                 ) ?: LocalDateTime.now(clock),
-                values = mapOf("type" to listOf("Birth control")),
+                values = mapOf(ctx.getString(R.string.type) to listOf(ctx.getString(R.string.birth_control))),
                 cardEntryItem = CardEntryItem.Medication
             )
             allEntries.add(pillEntry)
@@ -125,13 +130,17 @@ class CalendarViewModel @Inject constructor(
 
         if (bleedingOfDay != null) {
             val bleedingStrength =
-                if (bleedingOfDay.strength != null) bleedingOfDay.strength.toString() else "Not logged"
+                if (bleedingOfDay.strength != null) {
+                    bleedingOfDay.strength!!.getString(ctx)
+                } else ctx.getString(
+                    R.string.not_logged
+                )
             val bleedingEntry = TrackedItem(
                 id = bleedingOfDay.id!!,
                 loggedAt = LocalDateTime.parse(
                     bleedingOfDay.loggedAt, DateTimeFormatter.ISO_DATE_TIME
                 ) ?: LocalDateTime.now(clock), values = mapOf(
-                    "strength" to listOf(bleedingStrength)
+                    ctx.getString(R.string.strength) to listOf(bleedingStrength)
                 ), cardEntryItem = CardEntryItem.Bleeding
             )
             allEntries.add(bleedingEntry)

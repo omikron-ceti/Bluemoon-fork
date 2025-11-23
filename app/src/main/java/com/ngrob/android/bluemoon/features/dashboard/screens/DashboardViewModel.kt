@@ -1,8 +1,10 @@
 package com.ngrob.android.bluemoon.features.dashboard.screens
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ngrob.android.bluemoon.MenstruationCycleTracker
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.data.repository.BleedingRepository
 import com.ngrob.android.bluemoon.core.data.repository.PillRepository
 import com.ngrob.android.bluemoon.core.data.repository.UserDataRepository
@@ -26,11 +28,11 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
 
-enum class MainButtonState(private val displayText: String) {
-    PERIOD_STARTED("Period started"), PERIOD_ENDED("Period ended"), EDIT_PERIOD("Edit period");
+enum class MainButtonState(private val stringResId: Int) {
+    PERIOD_STARTED((R.string.period_started)), PERIOD_ENDED(R.string.period_ended), EDIT_PERIOD(R.string.edit_period);
 
-    override fun toString(): String {
-        return displayText
+    fun getString(context: Context): String {
+        return context.getString(stringResId)
     }
 }
 

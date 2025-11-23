@@ -27,12 +27,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.ui.component.Button
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
@@ -46,6 +48,7 @@ import java.time.LocalDate
 fun SelectSymptomCard(
     item: CardEntryItem, modifier: Modifier = Modifier, onSelect: () -> Unit
 ) {
+    val ctx = LocalContext.current
     Card(
         modifier
             .padding(20.dp)
@@ -61,7 +64,7 @@ fun SelectSymptomCard(
                 .background(color = item.color)
                 .padding(10.dp)
         ) {
-            Text(item.type.displayString, fontSize = 18.sp, fontWeight = FontWeight.W500)
+            Text(item.type.getString(ctx), fontSize = 18.sp, fontWeight = FontWeight.W500)
             Text(
                 stringResource(item.displayEmoji), fontSize = 40.sp
             )
@@ -78,18 +81,18 @@ fun AddSymptomScreen(
     viewModel: AddSymptomViewModel = hiltViewModel(),
     currentDate: LocalDate,
 ) {
-
+    val ctx = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     Scaffold(modifier) {
         Column(Modifier.background(color = Gray900)) {
             Text(
-                text = "Add data",
+                text = stringResource(R.string.add_data),
                 style = MaterialTheme.typography.h2,
                 modifier = Modifier.padding(20.dp, 5.dp, 10.dp, 0.dp)
             )
             Text(
-                text = "Select what you want to track",
+                text = stringResource(R.string.select_what_you_want_to_track),
                 style = MaterialTheme.typography.body2,
                 modifier = Modifier.padding(20.dp, 5.dp, 10.dp, 0.dp)
             )
@@ -121,8 +124,8 @@ fun AddSymptomScreen(
                         .fillMaxHeight(1f),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(uiState.currentSymptom.displayString, fontWeight = FontWeight.W800)
-                    LazyColumn(modifier = Modifier.fillMaxHeight(0.8f)) {
+                    Text(uiState.currentSymptom.getString(ctx), fontWeight = FontWeight.W800)
+                    LazyColumn(modifier = Modifier.fillMaxHeight(0.8f)){
                         itemsIndexed(uiState.symptomInputMap[uiState.currentSymptom]!!) { index, option ->
                             if (option is SingleChoiceOption) {
                                 SingleChoiceOptionComponent(
@@ -147,7 +150,9 @@ fun AddSymptomScreen(
                         }
                     }
                     Button(
-                        label = "Save Data", enabled = uiState.saveButtonEnabled, onClick = {
+                        label = stringResource(R.string.save_data),
+                        enabled = uiState.saveButtonEnabled,
+                        onClick = {
                             coroutineScope.launch {
                                 viewModel.saveData(currentDate)
                             }

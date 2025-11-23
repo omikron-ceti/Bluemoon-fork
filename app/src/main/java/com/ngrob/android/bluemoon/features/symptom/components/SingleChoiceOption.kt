@@ -16,14 +16,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.database.model.BleedingStrength
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
+import com.ngrob.android.bluemoon.core.util.TranslatableEnum
 import com.ngrob.android.bluemoon.features.symptom.screens.SingleChoiceOption
 
 @OptIn(
@@ -31,17 +35,18 @@ import com.ngrob.android.bluemoon.features.symptom.screens.SingleChoiceOption
     ExperimentalLayoutApi::class
 )
 @Composable
-fun <T> SingleChoiceOptionComponent(
-    singleChoice: SingleChoiceOption<T>,
-    onAnswer: (T) -> Unit,
-    onDeselect: (T) -> Unit,
+fun SingleChoiceOptionComponent(
+    singleChoice: SingleChoiceOption<TranslatableEnum>,
+    onAnswer: (TranslatableEnum) -> Unit,
+    onDeselect: (TranslatableEnum) -> Unit,
 ) {
+    val ctx = LocalContext.current
     val selectedOption by rememberUpdatedState(newValue = singleChoice.selection)
     Column(
         horizontalAlignment = Alignment.Start, modifier = Modifier
             .padding(5.dp)
     ) {
-        Text(singleChoice.question, style = MaterialTheme.typography.body1)
+        Text(stringResource(singleChoice.questionResId), style = MaterialTheme.typography.body1)
         FlowRow {
             singleChoice.options.forEach { option ->
                 FilterChip(selected = option == selectedOption,
@@ -56,7 +61,7 @@ fun <T> SingleChoiceOptionComponent(
                         ),
                     label = {
                         Text(
-                            option.toString(),
+                            option.getString(ctx),
                             modifier = Modifier.width(70.dp),
                             textAlign = TextAlign.Center,
                             fontSize = 12.sp,
@@ -73,8 +78,9 @@ fun <T> SingleChoiceOptionComponent(
 @Composable
 fun SingleChoiceOptionPreview() {
     BluemoonTheme(darkTheme = true) {
-        SingleChoiceOptionComponent<Any>(singleChoice = SingleChoiceOption(
-            question = "How heavy is the bleeding?",
+        SingleChoiceOptionComponent(
+            singleChoice = SingleChoiceOption(
+                questionResId = R.string.how_heavy_is_the_bleeding,
             options = BleedingStrength.entries.toList(),
             selection = null
         ), onAnswer = {}, onDeselect = {})

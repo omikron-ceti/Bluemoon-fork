@@ -15,12 +15,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.ngrob.android.bluemoon.MenstruationCycleTracker
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.ui.theme.BleedingRed
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
@@ -54,7 +56,10 @@ fun CustomEditDay(
                 .border(1.dp, Color.White, shape = CircleShape)
                 .padding(5.dp)
                 .clickable(
-                    onClickLabel = if (isBleedingDay) "Remove bleeding day on $dateFormatted" else "Add bleeding day on $dateFormatted",
+                    onClickLabel = if (isBleedingDay) stringResource(
+                        R.string.remove_bleeding_day_on,
+                        dateFormatted
+                    ) else stringResource(R.string.add_bleeding_day_on, dateFormatted),
                     onClick = { selectionState.onDateSelected(date); onDayClicked(date) }),
             contentAlignment = Alignment.Center
         ) {

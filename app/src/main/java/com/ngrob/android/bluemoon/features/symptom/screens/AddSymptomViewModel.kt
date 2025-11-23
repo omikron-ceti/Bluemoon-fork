@@ -1,12 +1,15 @@
 package com.ngrob.android.bluemoon.features.symptom.screens
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.data.repository.BleedingRepository
 import com.ngrob.android.bluemoon.core.data.repository.SexRepository
 import com.ngrob.android.bluemoon.core.database.model.BleedingStrength
 import com.ngrob.android.bluemoon.core.database.model.ContraceptiveEnum
 import com.ngrob.android.bluemoon.core.database.model.SexType
+import com.ngrob.android.bluemoon.core.util.TranslatableEnum
 import com.ngrob.android.bluemoon.features.calendar.components.TrackingTypes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -18,80 +21,50 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import javax.inject.Inject
 
-interface Option<T> {
-    val question: String
+interface Option<T : TranslatableEnum> {
+    val questionResId: Int
     val options: List<T>
 }
 
-data class SingleChoiceOption<T>(
-    override val question: String,
+data class SingleChoiceOption<T : TranslatableEnum>(
+    @StringRes override val questionResId: Int,
     override val options: List<T>,
     var selection: T?,
 ) : Option<T>{
     fun copyWithSelection(selection: T?): SingleChoiceOption<T> {
-        return SingleChoiceOption(question, options, selection)
+        return SingleChoiceOption(questionResId, options, selection)
     }
 
 }
-data class MultipleChoiceOption<T>(
-    override val question: String,
+
+data class MultipleChoiceOption<T : TranslatableEnum>(
+    @StringRes override val questionResId: Int,
     override val options: List<T>,
     var selection: List<T>,
 ) : Option<T>{
     fun copyWithSelection(selection: List<T>): MultipleChoiceOption<T> {
-        return MultipleChoiceOption(question, options, selection)
+        return MultipleChoiceOption(questionResId, options, selection)
     }
 }
 
-
-//sealed class InputOptions(
-//    val symptom: TrackingTypes,
-//    var input: List<Option<Any>>,
-//) {
-//    data object Bleeding : InputOptions(
-//        TrackingTypes.BLEEDING, listOf(
-//            SingleChoiceOption(
-//                question = "How heavy is the bleeding?",
-//                options = BleedingStrength.entries.toList(),
-//                selection = null
-//            )
-//        )
-//    )
-//    data object Sex : InputOptions(
-//        TrackingTypes.SEX, listOf(
-//            SingleChoiceOption(
-//                "Where you sexually active?",
-//                SexType.entries.toList(),
-//                selection = null,
-//            ),
-//            MultipleChoiceOption(
-//                "Did you use contraceptives?",
-//                options = ContraceptiveEnum.entries.toList(),
-//                selection = listOf()
-//            )
-//        )
-//    )
-//}
-
-
 data class AddSymptomUiState(
     val currentSymptom: TrackingTypes = TrackingTypes.BLEEDING,
-    val symptomInputMap: Map<TrackingTypes, List<Option<Any>>> = mapOf(
+    val symptomInputMap: Map<TrackingTypes, List<Option<TranslatableEnum>>> = mapOf(
         TrackingTypes.BLEEDING to listOf(
             SingleChoiceOption(
-                question = "How heavy is the bleeding?",
+                questionResId = R.string.how_heavy_is_the_bleeding,
                 options = BleedingStrength.entries.toList(),
                 selection = null
             )
         ),
         TrackingTypes.SEX to listOf(
             SingleChoiceOption(
-                "Where you sexually active?",
+                questionResId = R.string.where_you_sexually_active,
                 SexType.entries.toList(),
                 selection = null,
             ),
             MultipleChoiceOption(
-                "Did you use contraceptives?",
+                questionResId = R.string.did_you_use_contraceptives,
                 options = ContraceptiveEnum.entries.toList(),
                 selection = listOf()
             )
@@ -120,7 +93,7 @@ class AddSymptomViewModel @Inject constructor(
         }
     }
 
-    fun answerQuestion(questionIdx: Int, selectedOption: Any) {
+    fun answerQuestion(questionIdx: Int, selectedOption: TranslatableEnum) {
         _uiState.update { currentState ->
             val updatedSymptomInputMap = currentState.symptomInputMap.toMutableMap()
             val inputOption = currentState.symptomInputMap[currentState.currentSymptom]?.get(questionIdx)
@@ -160,7 +133,7 @@ class AddSymptomViewModel @Inject constructor(
             currentState.copy(symptomInputMap = updatedSymptomInputMap, saveButtonEnabled = updatedSaveButtonEnabled)
         }
     }
-    private fun allQuestionAnswered(questions: List<Option<Any>>): Boolean{
+    private fun allQuestionAnswered(questions: List<Option<TranslatableEnum>>): Boolean {
         var allQuestionsAnswered = true
         questions.forEach { option ->
             if (option is SingleChoiceOption && option.selection == null){

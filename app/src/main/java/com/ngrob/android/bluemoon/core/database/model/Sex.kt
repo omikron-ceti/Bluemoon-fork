@@ -1,27 +1,39 @@
 package com.ngrob.android.bluemoon.core.database.model
 
+import android.content.Context
 import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import com.ngrob.android.bluemoon.R
+import com.ngrob.android.bluemoon.core.util.TranslatableEnum
 
-enum class ContraceptiveEnum {
-    PILL,
-    CONDOM,
-    IUD,
-    PATCH,
-    RING,
-    IMPLANT,
-    DIAPHRAGM,
-    OTHER
+enum class ContraceptiveEnum(private val stringResId: Int) : TranslatableEnum {
+    PILL(R.string.pill),
+    CONDOM(R.string.condom),
+    IUD(R.string.iud),
+    PATCH(R.string.patch),
+    RING(R.string.ring),
+    IMPLANT(R.string.implant),
+    DIAPHRAGM(R.string.diaphragm),
+    OTHER(R.string.other);
+
+    override fun getString(context: Context): String {
+        return context.getString(stringResId)
+    }
+
 }
 
-enum class SexType {
-    SOLO,
-    PARTNER,
-    GROUP
+enum class SexType(private val stringResId: Int) : TranslatableEnum {
+    SOLO(R.string.solo),
+    PARTNER(R.string.partner),
+    GROUP(R.string.group);
+
+    override fun getString(context: Context): String {
+        return context.getString(stringResId)
+    }
 }
 
 @Entity

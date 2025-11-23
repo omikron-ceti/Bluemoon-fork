@@ -12,19 +12,12 @@ sealed class BottomNavItem(
     val route: String,
     @StringRes val resourceId: Int,
     val icon: ImageVector,
-    val label: String
+
 ) {
-    object Dashboard :
-        BottomNavItem("dashboard", R.string.dashboard, Icons.Outlined.Home, "Overview")
-
-    object Calendar :
-        BottomNavItem("calendar", R.string.calendar, Icons.Outlined.DateRange, "Calendar")
-
-    object Statistics :
-        BottomNavItem("statistics", R.string.statistics, Icons.Outlined.Analytics, "Statistics")
-
-    object Settings :
-        BottomNavItem("settings", R.string.settings, Icons.Outlined.Settings, "Settings")
+    object Dashboard : BottomNavItem("dashboard", R.string.overview, Icons.Outlined.Home)
+    object Calendar : BottomNavItem("calendar", R.string.calendar, Icons.Outlined.DateRange)
+    object Statistics : BottomNavItem("statistics", R.string.statistics, Icons.Outlined.Analytics)
+    object Settings : BottomNavItem("settings", R.string.settings, Icons.Outlined.Settings)
 }
 
 sealed class Route(

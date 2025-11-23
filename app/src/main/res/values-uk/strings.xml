@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar">Календар</string>
+    <string name="settings">Налаштування</string>
+    <string name="statistics">Статистика</string>
+    <string name="core_notifications_reminder_notification_channel_name">Нагадування про менструацію</string>
+    <string name="other">Інше</string>
+    <string name="partner">Партнер</string>
+    <string name="group">Група</string>
+    <string name="contraceptives">контрацептиви</string>
+    <string name="cycle">Цикл</string>
+    <string name="save_data">Зберегти дані</string>
+    <string name="confirm">Підтвердити</string>
+    <string name="cancel">Скасувати</string>
+    <string name="reminders">Нагадування</string>
+    <string name="restore">Відновити</string>
+    <string name="restore_data">Відновити дані</string>
+</resources>

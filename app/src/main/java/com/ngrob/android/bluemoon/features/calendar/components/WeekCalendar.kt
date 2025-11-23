@@ -44,7 +44,10 @@ import java.util.Locale
 fun WeekHeader(weekState: WeekState) {
     Row {
         Text(
-            weekState.currentWeek.yearMonth.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
+            weekState.currentWeek.yearMonth.month.getDisplayName(
+                TextStyle.FULL,
+                Locale.getDefault()
+            ),
             style = MaterialTheme.typography.h2,
             modifier = Modifier.padding(15.dp, 15.dp, 15.dp, 0.dp)
         )
@@ -86,7 +89,7 @@ fun CustomWeekDay(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH),
+                text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
                 color = Color.White,
             )
             Column(modifier = Modifier.padding(0.dp, 2.dp)) {
@@ -101,7 +104,8 @@ fun CustomWeekDay(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .size(8.dp)
-                        .clip(CircleShape).alpha(if (isPredictedBleedingDate) 0.5f else 1f)
+                        .clip(CircleShape)
+                        .alpha(if (isPredictedBleedingDate) 0.5f else 1f)
                         .background(if (isBleedingDay || isPredictedBleedingDate) BleedingRed else Color.Transparent)
                 )
             }

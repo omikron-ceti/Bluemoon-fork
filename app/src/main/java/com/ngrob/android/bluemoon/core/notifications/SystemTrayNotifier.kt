@@ -35,8 +35,8 @@ internal class SystemTrayNotifier @Inject constructor(
             setSmallIcon(
                 R.drawable.ic_notification,
             )
-                .setContentTitle(notificationType.contentTitle)
-                .setContentText(notificationType.contentDescription)
+                .setContentTitle(notificationType.getTitle(context))
+                .setContentText(notificationType.getDescription(context))
                 .setContentIntent(reminderPendingIntent())
                 .setGroup(REMINDERS_NOTIFICATION_GROUP)
                 .setAutoCancel(true)

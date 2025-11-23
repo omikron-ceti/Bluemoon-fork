@@ -62,7 +62,7 @@ fun CustomDay(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH),
+                text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
                 color = Color.White,
             )
             Column(modifier = Modifier.padding(0.dp, 2.dp)) {

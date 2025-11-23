@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cycle">Ciclo</string>
+    <string name="you_re_in_the_phase_of_your_cycle">Você está na fase %1$s do seu ciclo</string>
+    <string name="data_storage">Armazenamento de Dados</string>
+    <string name="medication">Medicação</string>
+    <string name="mood">Humor</string>
+    <string name="sex">Sexo</string>
+    <string name="good_evening">Boa noite</string>
+    <string name="good_afternoon">Boa tarde</string>
+    <string name="good_morning">Bom dia</string>
+    <string name="bleeding">Sangramento</string>
+    <string name="calendar">Calendário</string>
+    <string name="settings">Configurações</string>
+    <string name="statistics">Estatísticas</string>
+    <string name="condom">Preservativo</string>
+    <string name="implant">Implante</string>
+    <string name="diaphragm">Diafragma</string>
+    <string name="other">Outro</string>
+    <string name="partner">Parceiro</string>
+    <string name="group">Grupo</string>
+    <string name="type">tipo</string>
+    <string name="contraceptives">anticoncepcional</string>
+    <string name="overview">Visão Geral</string>
+    <string name="pill">Pílula</string>
+    <string name="solo">Sozinho</string>
+    <string name="low">baixa</string>
+    <string name="high">alta</string>
+    <string name="the_chance_to_get_pregnant_is">A chance de engravidar é %1$s</string>
+    <string name="cancel">Cancelar</string>
+    <string name="reminders">Lembretes</string>
+    <string name="created_by_nils_grob_licensed_under_the_gnu_agplv3">Criado por Nils Grob\nLicenciado sob a GNU AGPLv3</string>
+    <string name="restore">Restaurar</string>
+    <string name="restore_data">Restaurar Dados</string>
+    <string name="version">Versão</string>
+    <string name="how_heavy_is_the_bleeding">Quão grande é o sangramento?</string>
+    <string name="did_you_use_contraceptives">Você usou anticoncepcionais?</string>
+</resources>

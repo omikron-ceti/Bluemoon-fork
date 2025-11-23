@@ -32,11 +32,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.ui.theme.BleedingRed
 import com.ngrob.android.bluemoon.core.ui.theme.Gray600
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
@@ -60,6 +63,7 @@ fun DashboardScreen(
     nav: NavHostController,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
+    val ctx = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val bleedingDays = uiState.bleedingDays
     var cycleDayNumber = 0
@@ -138,7 +142,7 @@ fun DashboardScreen(
                     .padding(0.dp, 10.dp, 0.dp, 20.dp)
             ) {
                 Text(
-                    text = uiState.mainButtonState.toString(),
+                    text = uiState.mainButtonState.getString(ctx),
                     color = Gray900,
                     fontWeight = FontWeight.Bold
                 )
@@ -171,28 +175,38 @@ fun DashboardScreen(
                                         .shadow(
                                             2.dp, shape = RoundedCornerShape(12.dp)
                                         ),
-                            ) {
-                                Box(modifier = Modifier.padding(6.dp)) {
-                                    Column(
-                                        Modifier.fillMaxSize(),
-                                    ) {
-                                        Text(
-                                            text = "Cycle",
-                                            fontSize = 20.sp,
-                                            fontWeight = FontWeight.W500,
-                                        )
-                                        Column {
+                                ) {
+                                    Box(modifier = Modifier.padding(6.dp)) {
+                                        Column(
+                                            Modifier.fillMaxSize(),
+                                        ) {
                                             Text(
-                                                text = "You're in the ${if (cycleDayNumber - 14 < 0) "first" else "second"} phase of your cycle",
-                                                fontSize = 16.sp,
-                                                color = Gray900
+                                                text = stringResource(R.string.cycle),
+                                                fontSize = 20.sp,
+                                                fontWeight = FontWeight.W500,
                                             )
-                                            Text(
-                                                text = "The chance to get pregnant is ${if (cycleDayNumber in 11..20) "high" else "low"}",
-                                                fontSize = 16.sp,
-                                                color = Gray900
-                                            )
-                                        }
+                                            Column {
+                                                Text(
+                                                    text = stringResource(
+                                                        R.string.you_re_in_the_phase_of_your_cycle,
+                                                        if (cycleDayNumber - 14 < 0) stringResource(
+                                                            R.string.first
+                                                        ) else stringResource(R.string.second)
+                                                    ),
+                                                    fontSize = 16.sp,
+                                                    color = Gray900
+                                                )
+                                                Text(
+                                                    text = stringResource(
+                                                        R.string.the_chance_to_get_pregnant_is,
+                                                        if (cycleDayNumber in 11..20) stringResource(
+                                                            R.string.high
+                                                        ) else stringResource(R.string.low)
+                                                    ),
+                                                    fontSize = 16.sp,
+                                                    color = Gray900
+                                                )
+                                            }
 
                                     }
                                 }

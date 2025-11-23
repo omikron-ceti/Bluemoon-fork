@@ -54,6 +54,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -147,8 +148,10 @@ fun BluemoonApp(
                         NavigationBarItem(
                             icon = {
                                 Icon(
-                                    screen.icon, contentDescription = screen.label
+                                    screen.icon,
+                                    contentDescription = stringResource(screen.resourceId)
                                 )
+
                             },
                             colors = NavigationBarItemDefaults.colors().copy(
                                 selectedIconColor = White,
@@ -158,7 +161,11 @@ fun BluemoonApp(
                                 selectedIndicatorColor = MedicationBlue.copy(0.7f)
 
                             ),
-                            label = { Text(text = screen.label) },
+                            label = {
+                                Text(
+                                    text = stringResource(screen.resourceId)
+                                )
+                            },
                             selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true,
                             onClick = {
                                 navController.navigate(screen.route) {

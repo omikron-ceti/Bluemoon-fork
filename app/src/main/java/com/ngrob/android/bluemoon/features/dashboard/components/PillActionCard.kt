@@ -20,10 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.MedicationBlue
 import com.ngrob.android.bluemoon.core.ui.theme.White
@@ -68,24 +70,30 @@ fun PillActionCard(
                         .fillMaxWidth(if (!isIntakePaused) 0.6f else 0.8f)
                 ) {
                     Text(
-                        text = "Contraceptive",
+                        text = stringResource(R.string.contraceptives),
                         fontSize = 20.sp,
                         color = White,
                         fontWeight = FontWeight.W500
                     )
                     if (!isIntakePaused) {
                         Text(
-                            text = "Today you have ${if (pillTaken) "taken" else "to take"} pill number ${todayCount} of ${totalPillNumber}",
+                            text = stringResource(
+                                R.string.today_you_have_pill_number_of,
+                                if (pillTaken) stringResource(R.string.taken) else stringResource(R.string.to_take),
+                                todayCount,
+                                totalPillNumber
+                            ),
                             color = White
                         )
                     } else {
                         Text(
-                            text = "Today you have to pause the intake of the pill. You have to take the pill again on ${
+                            text = stringResource(
+                                R.string.today_you_have_to_pause_the_intake_of_the_pill_you_have_to_take_the_pill_again_on,
                                 currentDate.plusDays((28 - totalPillNumber) - todayCount - 1L)
                                     .format(
                                         DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
                                     )
-                            }",
+                            ),
                             color = White
                         )
                     }
@@ -99,10 +107,12 @@ fun PillActionCard(
                             disabledContainerColor = Color.LightGray,
                             containerColor = White
                         ),
-                        modifier = Modifier.align(Alignment.Bottom)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.Bottom)
                     ) {
                         Text(
-                            text = "Pill taken",
+                            text = stringResource(R.string.pill_taken),
                             color = MedicationBlue,
                             fontWeight = FontWeight.Bold
                         )
@@ -121,7 +131,7 @@ fun PillActionCardPreview() {
     BluemoonTheme {
         PillActionCard(
             takePill = {},
-            pillTaken = true,
+            pillTaken = false,
             todayCount = 12,
             totalPillNumber = 21,
             isIntakePaused = false,

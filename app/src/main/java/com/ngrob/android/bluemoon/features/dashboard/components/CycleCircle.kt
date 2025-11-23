@@ -14,9 +14,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.ui.theme.BleedingRed
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray600
@@ -78,7 +80,7 @@ fun CycleCircle(
 
         Text(
             modifier = Modifier.align(Alignment.Center),
-            text = "$cycleDayNumber. \ncycle day",
+            text = stringResource(R.string.cycle_day, cycleDayNumber),
             color = Color.White,
             textAlign = TextAlign.Center
         )

@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
@@ -203,7 +205,7 @@ fun CalendarScreen(
             Column {
                 Text(
                     modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                    text = dateFormatted ?: "No day selected",
+                    text = dateFormatted ?: stringResource(R.string.no_day_selected),
                     fontWeight = FontWeight.W500,
                     fontSize = 18.sp,
                     color = Gray900

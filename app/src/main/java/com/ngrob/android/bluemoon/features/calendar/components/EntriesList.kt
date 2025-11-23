@@ -10,9 +10,11 @@ import androidx.compose.material.Card
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.features.calendar.screens.TrackedItem
@@ -31,7 +33,11 @@ fun EntriesList(
                 .border(1.dp, Gray900, shape = RoundedCornerShape(10.dp)),
             shape = RoundedCornerShape(10.dp)
         ){
-            Text(modifier = Modifier.padding(30.dp), text = "Nothing logged for this day", textAlign = TextAlign.Center)
+            Text(
+                modifier = Modifier.padding(30.dp),
+                text = stringResource(R.string.nothing_logged_for_this_day),
+                textAlign = TextAlign.Center
+            )
         }
 
         else -> LazyColumn(Modifier.padding(10.dp)) {

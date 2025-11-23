@@ -23,11 +23,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.model.ReminderSettings
 import com.ngrob.android.bluemoon.core.ui.component.TimePickerDialog
 import com.ngrob.android.bluemoon.core.ui.theme.BleedingRed
@@ -74,7 +76,7 @@ fun RemindersParagraph(
     Column {
         Text(
             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-            text = "Reminders",
+            text = stringResource(R.string.reminders),
             fontWeight = FontWeight.W500,
             fontSize = 18.sp,
             color = Gray900
@@ -86,7 +88,7 @@ fun RemindersParagraph(
         ) {
             Text(
                 modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
-                text = "Remind me in the case \nof an upcoming period",
+                text = stringResource(R.string.remind_me_in_the_case_of_an_upcoming_period),
                 fontWeight = FontWeight.W500,
                 fontSize = 12.sp,
                 color = Gray900
@@ -117,7 +119,7 @@ fun RemindersParagraph(
         ) {
             Text(
                 modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
-                text = "Remind me daily \nto track symptoms",
+                text = stringResource(R.string.remind_me_daily_to_track_symptoms),
                 fontWeight = FontWeight.W500,
                 fontSize = 12.sp,
                 color = Gray900
@@ -148,7 +150,7 @@ fun RemindersParagraph(
         ) {
             Text(
                 modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
-                text = "Remind me to \ntake the pill",
+                text = stringResource(R.string.remind_me_to_take_the_pill),
                 fontWeight = FontWeight.W500,
                 fontSize = 12.sp,
                 color = Gray900
@@ -181,7 +183,7 @@ fun RemindersParagraph(
             ) {
                 Text(
                     modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
-                    text = "Time of\npill reminder",
+                    text = stringResource(R.string.time_of_pill_reminder),
                     fontWeight = FontWeight.W500,
                     fontSize = 12.sp,
                     color = Gray900

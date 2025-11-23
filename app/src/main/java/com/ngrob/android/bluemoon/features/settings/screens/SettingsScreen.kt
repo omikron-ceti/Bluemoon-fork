@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -68,7 +69,7 @@ fun SettingsScreen(
             style = MaterialTheme.typography.body1.toSpanStyle()
                 .copy(color = Gray600, fontWeight = FontWeight.W500, fontSize = 12.sp)
         ) {
-            append("Created by Nils Grob\nLicensed under the GNU AGPLv3")
+            append(stringResource(R.string.created_by_nils_grob_licensed_under_the_gnu_agplv3))
             addStringAnnotation(
                 tag = "URL",
                 annotation = "https://www.nilsgrob.ch",
@@ -159,7 +160,7 @@ fun SettingsScreen(
                             )
                             Text(
                                 modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
-                                text = "Backup all your data\nto a file",
+                                text = stringResource(R.string.backup_all_your_data_to_a_file),
                                 fontWeight = FontWeight.W500,
                                 fontSize = 12.sp,
                                 color = Gray900
@@ -175,7 +176,7 @@ fun SettingsScreen(
                                 .padding(horizontal = 20.dp)
                                 .align(Alignment.Bottom)
                         ) {
-                            Text(text = "Backup Data", color = Gray900)
+                            Text(text = stringResource(R.string.backup_data), color = Gray900)
                         }
                     }
                     Row(
@@ -185,14 +186,14 @@ fun SettingsScreen(
                         Column {
                             Text(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = "Restore",
+                                text = stringResource(R.string.restore),
                                 fontWeight = FontWeight.W500,
                                 fontSize = 18.sp,
                                 color = Gray900
                             )
                             Text(
                                 modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
-                                text = "Restore data from a \nbackup file",
+                                text = stringResource(R.string.restore_data_from_a_backup_file),
                                 fontWeight = FontWeight.W500,
                                 fontSize = 12.sp,
                                 color = Gray900
@@ -208,7 +209,7 @@ fun SettingsScreen(
                                 .padding(horizontal = 20.dp)
                                 .align(Alignment.Bottom)
                         ) {
-                            Text(text = "Restore Data", color = Gray900)
+                            Text(text = stringResource(R.string.restore_data), color = Gray900)
                         }
                     }
                     Spacer(
@@ -225,14 +226,14 @@ fun SettingsScreen(
                         Column {
                             Text(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                                text = "Data Storage",
+                                text = stringResource(R.string.data_storage),
                                 fontWeight = FontWeight.W500,
                                 fontSize = 18.sp,
                                 color = Gray900
                             )
                             Text(
                                 modifier = Modifier.padding(vertical = 2.dp, horizontal = 20.dp),
-                                text = "Delete all recorded data\non your device",
+                                text = stringResource(R.string.delete_all_recorded_data_on_your_device),
                                 fontWeight = FontWeight.W500,
                                 fontSize = 12.sp,
                                 color = Gray900
@@ -248,7 +249,7 @@ fun SettingsScreen(
                                 .padding(horizontal = 20.dp)
                                 .align(Alignment.Bottom)
                         ) {
-                            Text(text = "Delete Data", color = Color.Red)
+                            Text(text = stringResource(R.string.delete_data), color = Color.Red)
                         }
                     }
                     Spacer(
@@ -271,7 +272,7 @@ fun SettingsScreen(
                     Column {
                         Text(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                            text = "Version",
+                            text = stringResource(R.string.version),
                             fontWeight = FontWeight.W500,
                             fontSize = 18.sp,
                             color = Gray900
@@ -306,13 +307,14 @@ fun SettingsScreen(
                 AlertDialog(
                     title = {
                         Text(
-                            text = "Delete all data", fontWeight = FontWeight.W500,
+                            text = stringResource(R.string.delete_all_data),
+                            fontWeight = FontWeight.W500,
                             fontSize = 18.sp,
                             color = Gray900
                         )
                     },
                     text = {
-                        Text(text = "Do you really want to delete all data?")
+                        Text(text = stringResource(R.string.do_you_really_want_to_delete_all_data))
                     },
                     onDismissRequest = {
                         openAlertDialog.value = false
@@ -324,7 +326,7 @@ fun SettingsScreen(
                                 openAlertDialog.value = false
                             }
                         ) {
-                            Text("Delete", color = Color.Red)
+                            Text(stringResource(R.string.delete), color = Color.Red)
                         }
                     },
                     dismissButton = {
@@ -333,7 +335,7 @@ fun SettingsScreen(
                                 openAlertDialog.value = false
                             }
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel))
                         }
                     }
                 )

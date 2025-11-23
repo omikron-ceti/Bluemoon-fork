@@ -14,17 +14,18 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
 import androidx.compose.material.Text
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.ui.component.Button
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
@@ -124,7 +125,7 @@ fun EditPeriodScreen(
                 Column {
                     Text(
                         modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                        text = "Latest Period",
+                        text = stringResource(R.string.latest_period),
                         fontWeight = FontWeight.W500,
                         fontSize = 16.sp,
                         color = Gray900
@@ -136,7 +137,7 @@ fun EditPeriodScreen(
                     ) {
                         Text(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                            text = "Start",
+                            text = stringResource(R.string.start),
                             fontWeight = FontWeight.W500,
                             fontSize = 14.sp,
                             color = Gray900
@@ -155,7 +156,7 @@ fun EditPeriodScreen(
                     ) {
                         Text(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                            text = "End",
+                            text = stringResource(R.string.end),
                             fontWeight = FontWeight.W500,
                             fontSize = 14.sp,
                             color = Gray900
@@ -174,7 +175,7 @@ fun EditPeriodScreen(
                     ) {
                         Text(
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 20.dp),
-                            text = "Length",
+                            text = stringResource(R.string.length),
                             fontWeight = FontWeight.W500,
                             fontSize = 14.sp,
                             color = Gray900,
@@ -189,7 +190,7 @@ fun EditPeriodScreen(
                     }
                 }
                 Button(
-                    label = "Save Data",
+                    label = stringResource(R.string.save_data),
                     enabled = uiState.saveButtonEnabled,
                     onClick = {
                         viewModel.saveData()

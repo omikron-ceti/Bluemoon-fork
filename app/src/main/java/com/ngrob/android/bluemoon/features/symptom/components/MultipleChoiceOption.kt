@@ -17,14 +17,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ngrob.android.bluemoon.R
 import com.ngrob.android.bluemoon.core.database.model.ContraceptiveEnum
 import com.ngrob.android.bluemoon.core.ui.theme.BluemoonTheme
 import com.ngrob.android.bluemoon.core.ui.theme.Gray900
 import com.ngrob.android.bluemoon.core.ui.theme.White
+import com.ngrob.android.bluemoon.core.util.TranslatableEnum
 import com.ngrob.android.bluemoon.features.symptom.screens.MultipleChoiceOption
 
 
@@ -32,15 +36,16 @@ import com.ngrob.android.bluemoon.features.symptom.screens.MultipleChoiceOption
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
 @Composable
-fun <T> MultipleChoiceOptionComponent(
-    multipleChoice: MultipleChoiceOption<T>,
-    onAnswer: (T) -> Unit,
-    onDeselect: (T) -> Unit,
+fun MultipleChoiceOptionComponent(
+    multipleChoice: MultipleChoiceOption<TranslatableEnum>,
+    onAnswer: (TranslatableEnum) -> Unit,
+    onDeselect: (TranslatableEnum) -> Unit,
 ) {
+    val ctx = LocalContext.current
     val selection by rememberUpdatedState(newValue = multipleChoice.selection)
     Column(horizontalAlignment = Alignment.Start, modifier = Modifier
             .padding(5.dp)) {
-            Text(multipleChoice.question, style = MaterialTheme.typography.body1)
+        Text(stringResource(multipleChoice.questionResId), style = MaterialTheme.typography.body1)
             FlowRow{
                 multipleChoice.options.forEach{ option ->
                     FilterChip(selected = option in selection, leadingIcon = {}, trailingIcon = {}, onClick = {
@@ -49,7 +54,16 @@ fun <T> MultipleChoiceOptionComponent(
                             containerColor = White,
                             selectedContainerColor = Gray900,
 
-                         ), label = { Text(option.toString(), Modifier.width(70.dp), textAlign = TextAlign.Center, fontSize = 12.sp, color = if (option in selection)  White else Gray900 )})
+                        ),
+                        label = {
+                            Text(
+                                option.getString(ctx),
+                                Modifier.width(70.dp),
+                                textAlign = TextAlign.Center,
+                                fontSize = 12.sp,
+                                color = if (option in selection) White else Gray900
+                            )
+                        })
                 }
 
             }
@@ -63,8 +77,9 @@ fun <T> MultipleChoiceOptionComponent(
 @Composable
 fun MultipleChoiceOptionComponentPreview() {
     BluemoonTheme (darkTheme = true){
-       MultipleChoiceOptionComponent<Any>(multipleChoice =  MultipleChoiceOption(
-           "Did you use contraceptives?",
+        MultipleChoiceOptionComponent(
+            multipleChoice = MultipleChoiceOption(
+                R.string.did_you_use_contraceptives,
            options = ContraceptiveEnum.entries.toList(),
            selection = listOf()
        ), onAnswer =  {}, onDeselect = {} )

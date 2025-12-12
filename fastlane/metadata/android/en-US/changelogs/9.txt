@@ -1,0 +1,5 @@
+v1.2.0:
+- Added support for importing data from Clue
+- Added localization support
+- Translated app into Danish, Galician, Russian, Spanish
+- Translated app partially into German, Norwegian Nynorsk, Polish and Portuguese (Brazil)

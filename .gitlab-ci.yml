@@ -160,19 +160,3 @@ deployRelaseOnGitlab:
       - "if [[ '$response' != 2* ]];  then
           echo 'Api repsonse code: $response' && exit 1
         fi"
-
-build-docs:
-  stage: build
-  before_script:
-    - apt-get update && apt-get install -y git
-    - git config --global user.email "bluemoon.ci@example.com"
-    - git config --global user.name "Bluemoon CI"
-  script:
-    - echo "update doc"
-    - git checkout main
-    - git pull
-    - git remote add wiki "https://gitlab-ci-token:${REPO_ACCESS}@gitlab.com/ngrob/bluemoon-android.wiki.git"
-    - git push wiki `git subtree split -P docs main`:main --force
-  only:
-    changes:
-      - docs/**/*

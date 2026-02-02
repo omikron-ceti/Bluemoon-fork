@@ -18,7 +18,7 @@ height="80">](https://f-droid.org/packages/ch.nilsgrob.android.bluemoon/)
 alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=ch.nilsgrob.android.bluemoon&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1)
 
 ## Support
-If you encountered any problems with the app please let us know so we can improve the application further. You can open an issue here on GitLab.
+You can find tutorials about Bluemoon on the [Bluemoon Wiki](https://gitlab.com/ngrob/bluemoon-android/-/wikis/home). If you run into any problems with the app that are not covered, please let us know so we can improve Bluemoon or its Wiki. You can open an issue here on GitLab.
 
 ## Roadmap
 Some of the features planned in the future are listed below:
